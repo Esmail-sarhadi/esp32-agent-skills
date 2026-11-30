@@ -6,7 +6,7 @@ file says what to do with it.
 
 ## What this repository is
 
-201 skills and 10 checkers for ESP32-family firmware. A skill is a decision
+659 skills and 15 checkers for ESP32-family firmware. A skill is a decision
 document: which pin is forbidden, which partition layout bricks the board,
 which number in the datasheet decides the design. A checker is the executable
 half of the same fact, so the claim can be re-run instead of remembered.
@@ -20,6 +20,8 @@ python tools/pincheck.py --soc esp32s3 --assign "4=sda,5=scl,48=led"
 python tools/partition_check.py --file partitions.csv --flash 4MB --ota
 python tools/power_budget.py --battery 3000 --wakes-per-hour 12 --wake-ms 2000
 python tools/flash_layout.py --flash 4MB 0x0 boot.bin 0x8000 part.bin 0x10000 app.bin
+python tools/wdt_budget.py --wdt mwdt --clock-mhz 80 --stages 8000000 --longest-ms 50
+python tools/i2c_pullup.py --vdd 3.3 --cb-pf 100 --mode fast --rp 2200
 ```
 
 Every one of them exits non-zero on a real problem, so they belong in CI and in
@@ -27,7 +29,9 @@ a pre-flash hook, not only in a terminal someone remembers to open.
 
 Do not answer a pin question from memory. `data/esp32-pins.json` is the only
 source of truth in this repository for which GPIO exists, which one is consumed
-by flash, and which one changes the boot mode. If a SoC is not in that file,
+by flash, and which one changes the boot mode. It covers the classic ESP32,
+S2, S3, C3, C6, H2 and P4, and every SoC entry names the datasheet revision it
+was read from. If a SoC is not in that file,
 say so and stop: a wrong `reserved_flash` entry is worse than a missing chip.
 
 ## Choosing a skill
@@ -78,7 +82,7 @@ Never edit the table between the catalog markers by hand; the generator owns it.
 | `python tools/validate_skills.py` | frontmatter and shape of every skill |
 | `python tools/gen_manifest.py --check` | manifests match the tree |
 | `python tools/gen_readme_catalog.py --check` | README skills table matches the tree |
-| `python tools/esp32_skills_cli.py --list` | the ten checkers, one entry point |
+| `python tools/esp32_skills_cli.py --list` | the fifteen checkers, one entry point |
 | `python build.py` | zipapp and Windows executable into `dist/` |
 | `./install.sh --harness codex` | install skills into `~/.agents/skills` |
 | `./install.sh --harness opencode` | install skills into `~/.config/opencode/skills` |

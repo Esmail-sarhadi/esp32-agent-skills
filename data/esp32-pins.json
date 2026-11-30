@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "Pin constraints transcribed from Espressif datasheets and the ESP-IDF GPIO documentation. Only facts that are unambiguous across every module variant are encoded here; board-specific quirks (on-board LEDs, USB bridges) are intentionally excluded.",
+  "version": 2,
+  "note": "Pin constraints transcribed from Espressif datasheets and the ESP-IDF GPIO documentation. Only facts that are unambiguous across every module variant are encoded here; board-specific quirks (on-board LEDs, USB bridges) are intentionally excluded. Each SoC entry names the datasheet revision it was read from; when Espressif publishes a newer revision, re-check the entry instead of trusting it.",
   "socs": {
     "esp32": {
       "label": "ESP32 (classic, WROOM-32 / WROVER)",
@@ -52,9 +52,15 @@
         17
       ],
       "notes": {
-        "not_on_wroom": "GPIO16/17 exist only on WROVER modules, they are wired to the PSRAM on WROOM."
+        "not_on_wroom": "GPIO16/17 exist only on WROVER modules, they are wired to the PSRAM on WROOM.",
+        "strapping": "Datasheet ESP32 v5.3 section 3 Boot Configurations, Table 3-1 and 3-2."
       },
-      "usb": []
+      "usb": [],
+      "sources": {
+        "datasheet": "ESP32 Series Datasheet Version 5.3",
+        "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+        "idf_gpio": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html"
+      }
     },
     "esp32s3": {
       "label": "ESP32-S3",
@@ -97,12 +103,18 @@
       "not_on_wroom": [],
       "notes": {
         "usb": "GPIO19/GPIO20 are the native USB D-/D+ pins; using them as plain GPIO disables USB CDC.",
-        "octal_psram": "Modules with octal PSRAM additionally reserve GPIO33-37."
+        "octal_psram": "Modules with octal PSRAM additionally reserve GPIO33-37.",
+        "strapping": "Datasheet ESP32-S3 v2.2 section 3 Boot Configurations, Table 3-1 and 3-3."
       },
       "usb": [
         19,
         20
-      ]
+      ],
+      "sources": {
+        "datasheet": "ESP32-S3 Series Datasheet Version 2.2",
+        "url": "https://documentation.espressif.com/esp32-s3_datasheet_en.pdf",
+        "idf_gpio": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/gpio.html"
+      }
     },
     "esp32c3": {
       "label": "ESP32-C3",
@@ -128,18 +140,266 @@
         5
       ],
       "strapping": {
-        "2": "must be HIGH at boot, pulled LOW selects the serial bootloader",
+        "2": "is floating by default; with GPIO8 it selects the boot mode, so an external circuit that holds it LOW at reset can stop SPI boot",
         "8": "must be HIGH at boot, it selects the boot mode",
         "9": "must be HIGH at boot, it enables the ROM boot messages"
       },
       "not_on_wroom": [],
       "notes": {
         "usb": "GPIO18/GPIO19 are the native USB D-/D+ pins.",
-        "uart0": "GPIO20/GPIO21 default to UART0 RX/TX."
+        "uart0": "GPIO20/GPIO21 default to UART0 RX/TX.",
+        "strapping": "Datasheet ESP32-C3 v2.5 section 3 Boot Configurations, Table 3-1 and 3-3."
       },
       "usb": [
         18,
         19
+      ],
+      "sources": {
+        "datasheet": "ESP32-C3 Series Datasheet Version 2.5",
+        "url": "https://documentation.espressif.com/esp32-c3_datasheet_en.pdf",
+        "idf_gpio": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/api-reference/peripherals/gpio.html"
+      }
+    },
+    "esp32c6": {
+      "label": "ESP32-C6",
+      "valid_range": [
+        0,
+        30
+      ],
+      "reserved_flash": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "input_only": [],
+      "uart0": [
+        16,
+        17
+      ],
+      "adc2_blocked_by_wifi": [],
+      "strapping": {
+        "8": "must stay HIGH or floating at boot (floating is the default); GPIO8=1 with GPIO9=0 selects the joint download boot mode, and GPIO8=0 with GPIO9=0 is an invalid combination that triggers unexpected behavior",
+        "9": "has a weak pull-up and must stay HIGH at boot for SPI boot; pulling it LOW with GPIO8 HIGH enters the joint download boot mode",
+        "15": "selects the JTAG signal source and has no internal pull resistor, so the external circuit must not leave it floating when EFUSE_JTAG_SEL_ENABLE is set",
+        "4": "MTMS: with MTDI (GPIO5) it selects the SDIO sampling and driving clock edge; floating by default",
+        "5": "MTDI: with MTMS (GPIO4) it selects the SDIO sampling and driving clock edge; floating by default"
+      },
+      "not_on_wroom": [],
+      "notes": {
+        "usb": "GPIO12/GPIO13 are the USB-Serial-JTAG pins; using them as plain GPIO disables the USB serial console.",
+        "uart0": "GPIO16 is U0TXD and GPIO17 is U0RXD by default.",
+        "sip_flash": "On variants with in-package flash the SPI0/1 pins and GPIO10/GPIO11 are not led out; only 22 GPIOs are available. On variants without in-package flash GPIO14 is not led out.",
+        "strapping": "Datasheet ESP32-C6 v1.6 section 3 Boot Configurations, Tables 3-1, 3-3, 3-5 and 3-7."
+      },
+      "usb": [
+        12,
+        13
+      ],
+      "sources": {
+        "datasheet": "ESP32-C6 Series Datasheet Version 1.6",
+        "url": "https://documentation.espressif.com/esp32-c6_datasheet_en.pdf",
+        "idf_gpio": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32c6/api-reference/peripherals/gpio.html"
+      },
+      "jtag": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "adc1": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "esp32h2": {
+      "label": "ESP32-H2",
+      "valid_range": [
+        0,
+        27
+      ],
+      "non_contiguous": "GPIO15-GPIO21 do not exist; the package has 19 GPIOs: GPIO0-GPIO14 and GPIO22-GPIO27 (Datasheet ESP32-H2 v1.3, Table 2-3 IO MUX Pin Functions)",
+      "reserved_flash": [],
+      "dedicated_flash_pins": "The flash sits inside the package and the SPI0/1 pins are not led out, so no GPIO number collides with it.",
+      "input_only": [],
+      "uart0": [
+        24,
+        23
+      ],
+      "adc2_blocked_by_wifi": [],
+      "strapping": {
+        "8": "must stay HIGH or floating at boot (floating is the default); GPIO8=1 with GPIO9=0 selects the joint download boot mode",
+        "9": "has a weak pull-up and must stay HIGH at boot for SPI boot; pulling it LOW with GPIO8 HIGH enters the joint download boot mode",
+        "25": "selects the JTAG signal source and has no internal pull resistor, so the external circuit must not leave it floating when EFUSE_JTAG_SEL_ENABLE is set"
+      },
+      "not_on_wroom": [],
+      "notes": {
+        "usb": "GPIO26 is USB_D- and GPIO27 is USB_D+ for the USB-Serial-JTAG controller; using them as plain GPIO disables the USB serial console.",
+        "uart0": "GPIO24 is U0TXD and GPIO23 is U0RXD by default.",
+        "xtal_32k": "GPIO0/GPIO1 are XTAL_32K_P/XTAL_32K_N when an external 32.768 kHz crystal is fitted.",
+        "strapping": "Datasheet ESP32-H2 v1.3 section 3 Boot Configurations, Tables 3-1, 3-3 and 3-6."
+      },
+      "usb": [
+        26,
+        27
+      ],
+      "sources": {
+        "datasheet": "ESP32-H2 Series Datasheet Version 1.3",
+        "url": "https://documentation.espressif.com/esp32-h2_datasheet_en.pdf"
+      },
+      "jtag": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "adc1": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "missing_ranges": {
+        "gpio15_21": [
+          15,
+          21
+        ]
+      }
+    },
+    "esp32s2": {
+      "label": "ESP32-S2",
+      "valid_range": [
+        0,
+        46
+      ],
+      "reserved_flash": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "input_only": [
+        46
+      ],
+      "uart0": [
+        43,
+        44
+      ],
+      "adc2_blocked_by_wifi": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "strapping": {
+        "0": "has a weak pull-up and must stay HIGH at boot; pulling it LOW selects the joint download boot mode",
+        "45": "has a weak pull-down and selects the VDD_SPI voltage; it must stay LOW for 3.3 V flash",
+        "46": "has a weak pull-down, is input-only, and with GPIO0 selects the boot mode; it must stay LOW for SPI boot"
+      },
+      "not_on_wroom": [],
+      "notes": {
+        "usb": "GPIO19 is USB_D- and GPIO20 is USB_D+ for the USB OTG controller; using them as plain GPIO disables USB.",
+        "uart0": "GPIO43 is U0TXD and GPIO44 is U0RXD by default.",
+        "octal_psram": "GPIO33-GPIO37 carry the higher data lines and DQS for SPI0/1 in 8-line mode; they are free only when the chip is not connected to flash or PSRAM in 8-line mode.",
+        "strapping": "Datasheet ESP32-S2 v1.9 section 3 Boot Configurations, Table 3-1, and section 2.3.6 Peripheral Pin Assignment."
+      },
+      "usb": [
+        19,
+        20
+      ],
+      "sources": {
+        "datasheet": "ESP32-S2 Series Datasheet Version 1.9",
+        "url": "https://documentation.espressif.com/esp32-s2_datasheet_en.pdf"
+      },
+      "jtag": [
+        39,
+        40,
+        41,
+        42
+      ]
+    },
+    "esp32p4": {
+      "label": "ESP32-P4",
+      "valid_range": [
+        0,
+        54
+      ],
+      "reserved_flash": [],
+      "dedicated_flash_pins": "Flash and USB 2.0 FS/HS use dedicated pins (FLASH_CS/Q/WP/HOLD/CK/D and USB_DM/DP) that are not GPIOs, so no GPIO number collides with them.",
+      "input_only": [],
+      "uart0": [
+        37,
+        38
+      ],
+      "adc2_blocked_by_wifi": [
+        49,
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "strapping": {
+        "35": "has a weak pull-up and must stay HIGH at boot for SPI boot; pulling it LOW with GPIO36 HIGH enters the joint download boot mode",
+        "36": "floating by default; GPIO36=1 with GPIO35 LOW selects the joint download boot mode, and it also gates ROM message printing",
+        "37": "floating by default; its boot function is defined in the TRM chapter Chip Boot Control, and it is UART0 TXD after reset",
+        "38": "floating by default; its boot function is defined in the TRM chapter Chip Boot Control, and it is UART0 RXD after reset",
+        "34": "selects the JTAG signal source; floating by default"
+      },
+      "not_on_wroom": [],
+      "notes": {
+        "uart0": "GPIO37 is UART0_TXD_PAD and GPIO38 is UART0_RXD_PAD by default; both are also strapping pins.",
+        "psram": "GPIO39-GPIO48 are the SD1 data, clock and command lines and are reserved on modules with octal PSRAM.",
+        "usb_hs": "GPIO24-GPIO27 are the USB 2.0 High-Speed PHY pins (USB1P1_N0/P0/N1/P1).",
+        "pre_release": "Read from Datasheet Pre-release v0.7; pin functions can change before the final release.",
+        "strapping": "Datasheet ESP32-P4 v0.7 section 3 Boot Configurations, Tables 3-1 and 3-3."
+      },
+      "usb": [],
+      "sources": {
+        "datasheet": "ESP32-P4 Series Datasheet Pre-release v0.7",
+        "url": "https://documentation.espressif.com/esp32-p4_datasheet_en.pdf"
+      },
+      "jtag": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "psram_reserved": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "usb_hs": [
+        24,
+        25,
+        26,
+        27
       ]
     }
   }

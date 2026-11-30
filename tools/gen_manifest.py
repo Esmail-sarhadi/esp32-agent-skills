@@ -23,12 +23,13 @@ SKILLS = os.path.join(ROOT, "skills")
 TOOLS = os.path.join(ROOT, "tools")
 PLUGIN_DIR = os.path.join(ROOT, ".claude-plugin")
 
-# tools that are part of the command-line surface, in the order `--list` shows
-CLI_MODULES = [
-    "pincheck", "partition_check", "power_budget", "panic_decode", "airtime",
-    "modbus_map_check", "modbus_frame", "mqtt_topic_check", "flash_layout",
-    "i2c_address_check",
-]
+# The command-line surface is whatever esp32_skills_cli.TOOLS maps to. Reading
+# it from the dispatcher means a checker added there lands in every manifest
+# without a second list to keep in step.
+sys.path.insert(0, TOOLS)
+import esp32_skills_cli  # noqa: E402
+
+CLI_MODULES = [module.__name__ for module, _ in esp32_skills_cli.TOOLS.values()]
 
 
 def read_version() -> str:
@@ -161,6 +162,19 @@ def build_plugin_json(skills, tools, version) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
+def soc_labels() -> list:
+    """Short SoC names from the pin database, in the order the database lists them."""
+    with open(os.path.join(ROOT, "data", "esp32-pins.json"), "r", encoding="utf-8") as handle:
+        db = json.load(handle)
+    return [key.upper().replace("ESP32", "ESP32-", 1) if key != "esp32" else "ESP32" for key in db["socs"]]
+
+
+def format_soc_list(names: list) -> str:
+    if len(names) <= 2:
+        return " and ".join(names)
+    return "%s and %s" % (", ".join(names[:-1]), names[-1])
+
+
 def build_marketplace_json(skills, tools, version) -> str:
     payload = {
         "name": "esp32-agent-skills",
@@ -179,8 +193,8 @@ def build_marketplace_json(skills, tools, version) -> str:
                 "name": "esp32-agent-skills",
                 "source": "./",
                 "description": (
-                    "%d skills and %d checkers for ESP32, ESP32-S3, -C3, -C6 and "
-                    "-H2 firmware." % (len(skills), len(tools))
+                    "%d skills and %d checkers for %s firmware."
+                    % (len(skills), len(tools), format_soc_list(soc_labels()))
                 ),
                 "version": version,
                 "author": {

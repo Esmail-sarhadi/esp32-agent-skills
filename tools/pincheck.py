@@ -95,6 +95,13 @@ def check_pin(soc: dict, pin: int, label: str, seen: Dict[int, str]) -> List[Tup
                          % (pin, soc["label"], low, high)))
         return findings
 
+    missing = soc.get("missing_ranges", {})
+    for _, (start, stop) in sorted(missing.items()):
+        if start <= pin <= stop:
+            findings.append((ERROR, "GPIO%d is not led out on %s (%s)"
+                             % (pin, soc["label"], soc.get("non_contiguous", "gap in the GPIO range"))))
+            return findings
+
     if pin in seen:
         findings.append((ERROR, "GPIO%d is assigned twice (%r and %r), a pin can only do one job"
                          % (pin, seen[pin], label)))
@@ -116,6 +123,14 @@ def check_pin(soc: dict, pin: int, label: str, seen: Dict[int, str]) -> List[Tup
         findings.append((WARN, "GPIO%d is a strapping pin and %s; make sure %r cannot hold it "
                                "there at reset"
                          % (pin, soc["strapping"][str(pin)], label)))
+
+    if pin in soc.get("psram_reserved", []):
+        findings.append((WARN, "GPIO%d is a PSRAM data, clock or command line on %s and is reserved "
+                               "on octal-PSRAM modules" % (pin, soc["label"])))
+
+    if pin in soc.get("jtag", []):
+        findings.append((INFO, "GPIO%d is a JTAG pin by default (MTCK/MTDO/MTDI/MTMS), debug probes "
+                               "own it until it is remapped" % pin))
 
     if pin in soc.get("usb", []):
         findings.append((INFO, "GPIO%d is a native USB pin, driving it as GPIO disables the USB "
@@ -172,7 +187,7 @@ def print_report(report: List[dict], soc_label: str) -> None:
 
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate an ESP32 pin assignment.")
-    parser.add_argument("--soc", default="esp32", help="esp32, esp32s3 or esp32c3")
+    parser.add_argument("--soc", default="esp32", help="esp32, esp32s2, esp32s3, esp32c3, esp32c6, esp32h2 or esp32p4")
     parser.add_argument("--assign", help='inline list, e.g. "12=relay,34=button"')
     parser.add_argument("--file", help="file with one assignment per line, # starts a comment")
     parser.add_argument("--json", action="store_true", help="machine readable output")

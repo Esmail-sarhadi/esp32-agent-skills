@@ -599,8 +599,9 @@ class ReferenceIntegrityTest(unittest.TestCase):
             if os.path.isdir(os.path.join(skills, name)):
                 self.assertTrue(os.path.exists(os.path.join(skills, name, "SKILL.md")), name)
 
-    def test_pin_database_parses_and_covers_three_socs(self):
-        self.assertEqual(sorted(DB["socs"]), ["esp32", "esp32c3", "esp32s3"])
+    def test_pin_database_parses_and_covers_seven_socs(self):
+        self.assertEqual(sorted(DB["socs"]),
+                         ["esp32", "esp32c3", "esp32c6", "esp32h2", "esp32p4", "esp32s2", "esp32s3"])
 
     def test_every_soc_declares_the_required_keys(self):
         required = {"label", "valid_range", "reserved_flash", "input_only", "uart0",

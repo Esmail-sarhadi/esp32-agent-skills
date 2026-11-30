@@ -1,9 +1,9 @@
 spec_version: "0.1.0"
 name: esp32-agent-skills
-version: "1.7.0"
+version: "1.8.0"
 description: >-
   Agent skills and checkers for ESP32 firmware: 659 skills across pin safety,
-  power, partitioning, industrial protocols and field failures, plus 10
+  power, partitioning, industrial protocols and field failures, plus 15
   command-line checkers that exit non-zero on a real problem.
 author: Esmail Sarhadi
 license: MIT
@@ -687,6 +687,11 @@ checkers:
   - tools/mqtt_topic_check.py
   - tools/flash_layout.py
   - tools/i2c_address_check.py
+  - tools/i2c_pullup.py
+  - tools/rs485_bias.py
+  - tools/wdt_budget.py
+  - tools/rtc_slow_clock.py
+  - tools/antenna_keepout.py
 agents:
   - agents/embedded-security-reviewer.md
   - agents/esp32-architect.md

@@ -294,7 +294,7 @@ class I2cAddressTest(unittest.TestCase):
 
 class DispatcherTest(unittest.TestCase):
     def test_every_tool_is_listed(self):
-        self.assertEqual(len(esp32_skills_cli.TOOLS), 10)
+        self.assertEqual(len(esp32_skills_cli.TOOLS), 15)
 
     def test_list_prints_each_command(self):
         out = io.StringIO()
@@ -305,7 +305,8 @@ class DispatcherTest(unittest.TestCase):
         finally:
             sys.stdout = old
         self.assertEqual(code, 0)
-        for name in ("pincheck", "airtime", "modbus-frame", "mqtt-topic", "i2c"):
+        for name in ("pincheck", "airtime", "modbus-frame", "mqtt-topic", "i2c",
+                     "i2c-pullup", "rs485-bias", "wdt", "rtc-clock", "antenna"):
             self.assertIn(name, out.getvalue())
 
     def test_an_unknown_command_exits_two(self):

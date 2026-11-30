@@ -12,6 +12,7 @@ its help, and dies with ModuleNotFoundError on the first real command.
 
     esp32-skills pincheck --soc esp32 --assign "12=relay,34=button"
     esp32-skills airtime --sf 12 --payload 20
+    esp32-skills wdt --wdt mwdt --stages 8000000 --longest-ms 50
     esp32-skills --list
 """
 
@@ -19,9 +20,11 @@ from __future__ import annotations
 
 import sys
 
+import antenna_keepout
 import airtime
 import flash_layout
 import i2c_address_check
+import i2c_pullup
 import modbus_frame
 import modbus_map_check
 import mqtt_topic_check
@@ -29,6 +32,9 @@ import panic_decode
 import partition_check
 import pincheck
 import power_budget
+import rs485_bias
+import rtc_slow_clock
+import wdt_budget
 
 TOOLS = {
     "pincheck": (pincheck, "Is this GPIO allowed to do this job on this SoC?"),
@@ -41,6 +47,11 @@ TOOLS = {
     "mqtt-topic": (mqtt_topic_check, "Is this topic legal, and does the filter match it?"),
     "flash-layout": (flash_layout, "Do these images overlap, and do they fit the flash?"),
     "i2c": (i2c_address_check, "Do two devices share an address, or use a reserved one?"),
+    "i2c-pullup": (i2c_pullup, "Is this pull-up inside the rise-time and sink-current window?"),
+    "rs485-bias": (rs485_bias, "Does the idle bus sit above 200 mV, and within 32 unit loads?"),
+    "wdt": (wdt_budget, "Is every watchdog stage longer than the call it guards?"),
+    "rtc-clock": (rtc_slow_clock, "How far does this sleep period drift on this slow clock?"),
+    "antenna": (antenna_keepout, "Does the enclosure keep 15 mm clear around the antenna?"),
 }
 
 

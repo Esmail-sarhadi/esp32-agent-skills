@@ -77,6 +77,51 @@ jobs:
             echo "expected a non-zero exit for the broken Modbus map"; exit 1
           fi
 
+      - name: Watchdog budget smoke test
+        run: python tools/wdt_budget.py --wdt mwdt --clock-mhz 80 --stages 80000000 --longest-ms 900
+
+      - name: A watchdog stage shorter than its task must fail
+        run: |
+          if python tools/wdt_budget.py --wdt mwdt --clock-mhz 80 --stages 2000000 --longest-ms 900; then
+            echo "expected a non-zero exit for a stage that fires mid-task"; exit 1
+          fi
+
+      - name: I2C pull-up smoke test
+        run: python tools/i2c_pullup.py --vdd 3.3 --cb-pf 100 --mode fast --rp 2200
+
+      - name: A pull-up outside the rise-time window must fail
+        run: |
+          if python tools/i2c_pullup.py --vdd 3.3 --cb-pf 200 --mode fast --rp 4700; then
+            echo "expected a non-zero exit for a 796 ns rise time"; exit 1
+          fi
+
+      - name: RS-485 bias smoke test
+        run: python tools/rs485_bias.py --vcc 3.3 --pull-up 220 --pull-down 220 --nodes 16
+
+      - name: A bias that leaves the idle bus under 200 mV must fail
+        run: |
+          if python tools/rs485_bias.py --vcc 3.3 --pull-up 560 --pull-down 560 --nodes 32; then
+            echo "expected a non-zero exit for a 146 mV idle bus"; exit 1
+          fi
+
+      - name: RTC slow clock smoke test
+        run: python tools/rtc_slow_clock.py --source xtal --sleep-min 60
+
+      - name: An uncalibrated RC slow clock must fail
+        run: |
+          if python tools/rtc_slow_clock.py --source rc --sleep-min 10; then
+            echo "expected a non-zero exit for an uncalibrated RC clock"; exit 1
+          fi
+
+      - name: Antenna keep-out smoke test
+        run: python tools/antenna_keepout.py --module-antenna-mm 14 --feed-from-edge 0 --clearance 15 --ground-near
+
+      - name: An enclosure under 15 mm must fail
+        run: |
+          if python tools/antenna_keepout.py --module-antenna-mm 14 --feed-from-edge 0 --clearance 8; then
+            echo "expected a non-zero exit for an 8 mm keep-out"; exit 1
+          fi
+
   compile:
     # The skills recommend APIs. If one of those calls stops compiling, the
     # advice is wrong and this job says so before a reader finds out.

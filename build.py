@@ -46,6 +46,11 @@ MODULES = [
     "mqtt_topic_check",
     "flash_layout",
     "i2c_address_check",
+    "i2c_pullup",
+    "rs485_bias",
+    "wdt_budget",
+    "rtc_slow_clock",
+    "antenna_keepout",
     "esp32_skills_cli",
 ]
 

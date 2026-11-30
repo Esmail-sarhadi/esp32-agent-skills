@@ -137,7 +137,10 @@ class NovemberSecurityAdvisoryTests(unittest.TestCase):
             with self.subTest(slug=slug):
                 self.assertIn("  - " + slug, manifest)
                 self.assertIn("| `" + slug + "` |", readme)
-        self.assertIn('version: "1.7.0"', manifest)
+        # The version is read from VERSION so a bump does not break this test,
+        # while the manifest is still required to carry the same number.
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertIn('version: "%s"' % version, manifest)
         self.assertIn("659 skills", manifest)
 
     def test_research_records_issue_19415_and_current_ecosystem_limits(self):
