@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = ROOT / "install.sh"
 
 
+def expected_skill_count():
+    return len(list((ROOT / "skills").glob("*/SKILL.md")))
+
+
 @unittest.skipUnless(shutil.which("bash"), "bash is required for install.sh tests")
 class HarnessInstallerTests(unittest.TestCase):
     def run_installer(self, *args, home):
@@ -32,7 +36,7 @@ class HarnessInstallerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             target = home / ".agents" / "skills"
             installed = list(target.glob("*/SKILL.md"))
-            self.assertEqual(len(installed), 659)
+            self.assertEqual(len(installed), expected_skill_count())
             self.assertTrue((target / "esp32-pin-safety" / "SKILL.md").is_file())
 
     def test_second_install_is_idempotent_and_preserves_existing_file(self):
