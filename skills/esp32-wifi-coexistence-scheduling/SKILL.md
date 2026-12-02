@@ -104,3 +104,15 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+## Wi-Fi Aware NAN schedule must intersect channel and time availability — ESP-IDF #19532 (2026-11-30)
+
+Open report scope: **ESP32-S2FNR2 rev1.0**, ESP-IDF **release/v6.1** commit **1c8a2feb**, Wi-Fi library **d2c5909**, component **espressif/wifi_aware 0.1.0**. A phone is associated to a 2.4 GHz AP on channel 11 while the publisher uses channel 6.
+
+Reporter monitor-mode captures suggest two scheduler errors: availability time bitmaps from entries that exclude the publisher's primary channel are merged anyway, creating off-channel slots; retries can also continue after the peer's committed common resource block (CRB) ends. One iPhone setup measured 64% retransmissions, reduced to 12% by a local same-channel filter; an Android setup measured about 0.1 Mbit/s. These are reporter-specific measurements, not general performance guarantees.
+
+**Invariants:** intersect time and channel availability for the same primary channel; bound every transmission/retry to the common resource block; stop or defer the queue outside that window. Preserve monitor-mode captures, NAN availability elements, NDL logs and per-slot ACK/retry counts; TCP throughput alone cannot prove the radio scheduling cause.
+
+The issue remains open and the local patch is **not an upstream fix**. Re-test iOS and Android modes on the exact component/SDK before adopting a scheduler change.
+
+Reference: https://github.com/espressif/esp-idf/issues/19532

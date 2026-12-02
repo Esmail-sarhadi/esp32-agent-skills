@@ -104,3 +104,16 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+
+## NimBLE identity-address peer can overwrite an RPA record — ESP-IDF #19540 (2026-12-01)
+
+The reporter's ESP32-S3 case logs `NVS update operation failed for RPA_REC` / `rc=28` when a second peer bonds without using an RPA. The source path treats an all-zero `peer_rpa_addr` (`BLE_ADDR_ANY`) as a wildcard and can overwrite another peer's RPA record.
+
+**Maintainer correction (2026-12-02):** the issue's version tuple was inconsistent. ESP-IDF v6.1/v6.1.1 uses `nimble-1.6.0-idf`, not `nimble-1.10.0-idf`; the latter is used by master and release/v6.2. The maintainer says master and v6.2 already skip writing an RPA record for identity-address peers, while the v6.1 line still has the unconditional write and needs the attached patch.
+
+The reporter's identity-address substitution wrapper is not a durable fix. It writes a fake RPA row, consumes a `BLE_STORE_MAX_BONDS` slot and NVS entry, and can cause the overflow handler to unpair another peer when the table fills. The reporter's 10-bond test stayed below this capacity boundary.
+
+**Validate:** on v6.1 with the maintainer patch, test mixed RPA/identity peers through bond, unbond, reboot and full bond-table capacity; assert no stale RPA overwrite, no extra RPA row for an identity peer and no unrelated peer eviction. Confirm the exact bundled NimBLE revision before backporting.
+
+Reference: https://github.com/espressif/esp-idf/issues/19540

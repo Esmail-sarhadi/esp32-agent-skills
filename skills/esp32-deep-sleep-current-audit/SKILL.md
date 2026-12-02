@@ -57,3 +57,12 @@ Return target/version scope, confirmed facts and unknowns, ranked findings, evid
 - ESP-IDF programming guide: https://docs.espressif.com/projects/esp-idf/en/stable/
 - Espressif technical documents: https://www.espressif.com/en/support/documents/technical-documents
 - ESP-IDF component registry: https://components.espressif.com/
+
+
+## VBAT deep-sleep mode can back-power the 3.3 V rail — ESP-IDF #19522 (2026-11-28)
+
+Open hardware report: ESP32-P4NRW32X v3.2, ESP-IDF v6.1.1, `CONFIG_ESP_VBAT_INIT_AUTO=y`, non-rechargeable VBAT setup and 32.768 kHz crystal on two custom boards. After entering deep sleep and removing the main 3.3 V supply, the reporter measured about 2.4 mA from the VBAT supercap and the nominally unpowered 3.3 V rail held at 0.9-1.0 V. Register readback associated the current with `PMU_LP_SLEEP_VDDBAT_MODE`: modes 1/2 showed about 2.4 mA; modes 0/3 fell below 10 µA but did not supply the LP domain.
+
+This is a board/power-path measurement, not a confirmed universal silicon defect or a safe software workaround. Do not switch to modes 0/3 unless the LP-domain supply requirement is independently met. Measure VDD_BAT, VDD_ANA/LP and the 3.3 V rail with the actual board schematic and power sequencing; request Espressif guidance before changing supply topology.
+
+Reference: https://github.com/espressif/esp-idf/issues/19522

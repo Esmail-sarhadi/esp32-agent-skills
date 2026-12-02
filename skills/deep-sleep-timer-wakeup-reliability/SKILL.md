@@ -102,3 +102,12 @@ Use the exact vendor documentation for the selected target and SDK release first
 
 - https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/sleep_modes.html
 - https://github.com/esphome/esphome/issues/19803
+
+
+## Timer wake cause reports BT after deep sleep — ESP-IDF #19538 (2026-12-01)
+
+Open report: ESP32-P4 + C6 DevBoard, ESP-IDF v6.1.1; the same timer-wake code reportedly returns the expected TIMER cause on v5.5.5. After a two-second timer wake, `esp_reset_reason()` reports `ESP_RST_DEEPSLEEP` but `esp_sleep_get_wakeup_cause()` reports `ESP_SLEEP_WAKEUP_BT`, although no radio was used. No debug logs or diagnostic archive were supplied, so this needs triage and target reproduction rather than a root-cause claim.
+
+Record both APIs, enabled wake sources, RTC state and P4/C6 inter-chip wake wiring. Compare a minimal timer-only build on v5.5.5 and v6.1.1 with the same board and power supply before attributing the result to the sleep driver.
+
+Reference: https://github.com/espressif/esp-idf/issues/19538

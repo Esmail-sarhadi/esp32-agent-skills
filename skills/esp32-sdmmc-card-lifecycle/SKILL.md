@@ -65,3 +65,12 @@ An SD card is a removable, variable-latency storage device. A successful mount d
 - ESP-IDF SDMMC host: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/sdmmc_host.html
 - ESP-IDF SDSPI host: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/sdspi_host.html
 - ESP-IDF FAT filesystem: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/storage/fatfs.html
+
+
+## Failed CMD25 can be reported as ESP_OK and leave the card busy — ESP-IDF #19524 (2026-11-29)
+
+Open report: ESP32-P4 v3.2, ESP-IDF v6.1.1; reporter says the same chip-independent SDMMC code exists in v5.5.x. If a multi-block CMD25 write fails but the follow-up ACMD22 count command succeeds, `sdmmc_write_sectors_dma()` overwrites the original write error with the ACMD22 result and can return `ESP_OK`. The reporter saw the last sector of a 32-sector write contain old/zero data while FatFs and the application observed success. A separate reported path omits CMD12 after failed CMD25, leaving the card in receive state so later commands fail until power-cycle.
+
+The reporter observed 2 mismatches in 35,787 writes in one 15-minute run; this is setup-specific, not a general failure rate. Preserve the original CMD25 error, use ACMD22 only for diagnostics, send CMD12 on the failed multi-block path and verify card readiness before reusing it. No upstream fix was present at this scan.
+
+Reference: https://github.com/espressif/esp-idf/issues/19524
