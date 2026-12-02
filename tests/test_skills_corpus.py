@@ -1,6 +1,6 @@
 """Coverage for the second half of the corpus.
 
-The complete 659-skill corpus is checked for frontmatter, body shape, structure,
+The complete 660-skill corpus is checked for frontmatter, body shape, structure,
 placeholders and a per-skill license. One generated test is created for every
 skill directory, so a new skill cannot be added without receiving the same checks.
 
