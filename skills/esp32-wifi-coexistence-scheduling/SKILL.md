@@ -104,3 +104,26 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+## Wi-Fi Aware NAN schedule must intersect channel and time availability — ESP-IDF #19532 (2026-11-30)
+
+The open report is for **ESP32-S2FNR2 revision 1.0**, ESP-IDF **release/v6.1** commit **1c8a2feb** (Wi-Fi library **d2c5909**) and **espressif/wifi_aware** component **0.1.0**. A phone subscriber is associated to a 2.4 GHz AP on channel 11 while the ESP32 publisher uses channel 6.
+
+The reporter's monitor-mode captures and per-slot measurements identify two suspected scheduler errors:
+
+1. Availability time bitmaps from operating-class-81 entries are merged without requiring the entry's channel bitmap to include the publisher's primary channel. Slots where the phone is on its AP's channel are therefore treated as channel-6 slots.
+2. The sender can release a queue at the start of a common resource block (CRB) and continue retries after the peer's committed window has ended.
+
+The reporter measured 64% retransmissions in one iPhone configuration and about 0.1 Mbit/s to a Pixel 10 Android configuration. A local change that retained only same-channel entries improved the iPhone capture to 12% retransmissions; the reporter also measured the Android sender transmitting almost continuously outside the useful window. These are measurements from one setup, not guaranteed performance figures for all NAN peers.
+
+### Scheduling invariants
+
+- Intersect **time availability and channel availability** for the same primary channel; a time bitmap from a different channel is not a usable slot.
+- Bound every transmission and retry to the peer's common resource block. Stop or defer the queue at the end of the committed window.
+- Account for retry count, rate fallback, queue depth and radio-on time together; a high retry budget can turn a low-throughput link into a battery/power problem.
+- Do not infer a root cause from TCP throughput alone. Preserve monitor-mode captures, NAN availability elements, NDL logs and per-slot ACK/retry counts.
+
+The issue remains open and the reported patch is not an upstream fix. Re-run the component's iOS and Android compatibility modes against the exact SDK and peer versions before adopting any local scheduler change.
+
+Reference: https://github.com/espressif/esp-idf/issues/19532
+
