@@ -111,7 +111,7 @@ The open report is for **ESP32-S2FNR2 revision 1.0**, ESP-IDF **release/v6.1** c
 
 The reporter's monitor-mode captures and per-slot measurements identify two suspected scheduler errors:
 
-1. Availability time bitmaps from operating-class-81 entries are merged without requiring the entry's channel bitmap to include the publisher's primary channel. Slots where the phone is on its AP's channel are therefore treated as channel-6 slots.
+1. Availability time bitmaps from operating-class-81 entries are merged without requiring the entry's channel bitmap to include the publisher's primary channel. Slots where the phone is on its AP's channel are therefore treated as channel-6 slots, creating off-channel slots for the publisher.
 2. The sender can release a queue at the start of a common resource block (CRB) and continue retries after the peer's committed window has ended.
 
 The reporter measured 64% retransmissions in one iPhone configuration and about 0.1 Mbit/s to a Pixel 10 Android configuration. A local change that retained only same-channel entries improved the iPhone capture to 12% retransmissions; the reporter also measured the Android sender transmitting almost continuously outside the useful window. These are measurements from one setup, not guaranteed performance figures for all NAN peers.
