@@ -98,6 +98,7 @@ class December2026IssueWaveTests(unittest.TestCase):
             "#19514", "#19510", "#19509", "#19529", "#19533",
             "#19535", "#19542", "#19543", "#19541", "#19540",
             "#19539", "#19538", "#19528", "#19546",
+            "nimble-1.6.0-idf", "release/v6.2", "BLE_STORE_MAX_BONDS",
             "#13189", "#13190", "#13186", "needs triage", "No search-volume",
         ):
             self.assertIn(token, text)
@@ -126,16 +127,18 @@ class December2026IssueWaveTests(unittest.TestCase):
         self.assertIn("no maintainer response", text.lower())
         self.assertIn("wire representation", text.lower())
 
-    def test_nimble_identity_address_does_not_wildcard_another_peer_rpa(self):
+    def test_nimble_identity_address_rpa_fix_is_version_scoped_and_capacity_safe(self):
         text = skill("esp32-ble-bond-lifecycle")
         for token in (
-            "#19540", "nimble-1.10.0-idf", "ESP32-S3",
-            "CONFIG_BT_NIMBLE_NVS_PERSIST", "BLE_ADDR_ANY",
-            "rc=28", "identity address", "RPA record",
+            "#19540", "nimble-1.6.0-idf", "nimble-1.10.0-idf",
+            "ESP-IDF v6.1", "release/v6.2", "BLE_ADDR_ANY",
+            "BLE_STORE_MAX_BONDS", "rc=28", "identity address",
+            "RPA record", "unpair",
         ):
             self.assertIn(token.lower(), text.lower())
-        self.assertIn("not an upstream fix", text.lower())
-        self.assertIn("10 bonds", text.lower())
+        self.assertIn("maintainer correction", text.lower())
+        self.assertIn("not a durable fix", text.lower())
+        self.assertIn("10-bond test stayed below", text.lower())
 
     def test_a2dp_frame_debt_uses_wide_intermediate_before_clamp(self):
         text = skill("esp32-audio-buffer-underrun")
