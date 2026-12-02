@@ -104,3 +104,27 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+## RMT completion from a FreeRTOS timer callback — Arduino-ESP32 #13189 (2026-11-28)
+
+An open report on an **Adafruit Feather ESP32-C6**, Arduino-ESP32 **v4.0.0**, describes RMT write never returning when called from a FreeRTOS software-timer callback. The same write succeeds from setup, loop or an ordinary task. A finite 100 ms wait also times out in the callback.
+
+The reporter's source-path hypothesis is a timer-daemon self-deadlock:
+
+1. The RMT completion ISR calls **xEventGroupSetBitsFromISR()**.
+2. FreeRTOS may defer event-group processing to the timer service task.
+3. The timer callback itself runs in that timer service task.
+4. The callback blocks in **xEventGroupWaitBits()** while waiting for the deferred event that the same task must process.
+
+This is a plausible mechanism from the reporter's code inspection, not yet a maintainer-confirmed root cause. The issue is awaiting triage.
+
+### Required design rule
+
+A software-timer callback must not perform a blocking RMT wait or wait for work whose completion is deferred to the timer daemon. Keep the callback bounded: set an application flag, enqueue a small command or notify a dedicated worker task. Perform the RMT write and completion waiting in that worker/task. Do not use **RMT_WAIT_FOR_EVER** in a timer callback.
+
+### Reproduction and validation
+
+Record the exact Arduino core, target, RMT channel/configuration and timer API. Compare the same RMT payload from a normal task and from a timer callback. Capture timer-task state, RMT done ISR count, event-group state and worker queue depth. Verify that the callback returns within its budget and that missed/overrun events have a defined policy.
+
+Reference: https://github.com/espressif/arduino-esp32/issues/13189
+
