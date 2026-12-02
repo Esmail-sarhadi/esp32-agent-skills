@@ -104,3 +104,12 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+
+## TWAI transmit-from-ISR path can reach flash during cache-off — ESP-IDF #19503 (2026-11-26)
+
+Open report scope: ESP32-S3, ESP-IDF v5.5.6, v6.0.3, v6.1.1 and master; `CONFIG_TWAI_ISR_CACHE_SAFE=y`, `CONFIG_TWAI_IO_FUNC_IN_IRAM=y`, `tx_queue_depth=1`, next frame submitted from `on_tx_done` while a task writes LittleFS/flash. The reported ISR path calls `xEventGroupClearBits()` (not the ISR variant and normally flash-resident) and may call a GCC-split `twai_frame_queue_push$part$0` clone that the linker rule does not place in IRAM. A cache error can occur during flash writes.
+
+The reporter's bench comment reproduced the unpatched cache error in 2/2 runs and reported 5,000 flash writes without reset using a local patch that places queue push/pop in IRAM and removes the ISR idle-bit clear. This is reporter-verified on S3, not an upstream merged fix. Test the exact optimization/compiler/linker map; include the deferred event-group idle-bit race and concurrent flash writes. Do not infer IRAM safety from the public function's attribute alone.
+
+Reference: https://github.com/espressif/esp-idf/issues/19503

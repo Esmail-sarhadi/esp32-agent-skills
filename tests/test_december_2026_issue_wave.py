@@ -98,6 +98,8 @@ class December2026IssueWaveTests(unittest.TestCase):
             "#19514", "#19510", "#19509", "#19529", "#19533",
             "#19535", "#19542", "#19543", "#19541", "#19540",
             "#19539", "#19538", "#19528", "#19546",
+            "#19524", "#19522", "#19520", "#19503", "#19516",
+            "#19508", "#19547", "#13200", "#13181", "#19494",
             "nimble-1.6.0-idf", "release/v6.2", "BLE_STORE_MAX_BONDS",
             "#13189", "#13190", "#13186", "needs triage", "No search-volume",
         ):
@@ -181,6 +183,65 @@ class December2026IssueWaveTests(unittest.TestCase):
             self.assertIn(token.lower(), text.lower())
         self.assertIn("needs triage", text.lower())
         self.assertIn("reset reason", text.lower())
+
+
+    def test_twai_cache_safe_path_is_transitively_iram_safe(self):
+        text = skill("esp32-flash-cache-disabled-path")
+        for token in (
+            "#19503", "ESP32-S3", "v6.1.1",
+            "CONFIG_TWAI_ISR_CACHE_SAFE", "CONFIG_TWAI_IO_FUNC_IN_IRAM",
+            "xEventGroupClearBits", "twai_frame_queue_push$part$0",
+            "IRAM_ATTR", "5,000 writes",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("not an upstream merged fix", text.lower())
+        self.assertIn("2/2 runs", text.lower())
+
+    def test_sdmmc_failed_cmd25_preserves_error_and_stops_card(self):
+        text = skill("esp32-sdmmc-card-lifecycle")
+        for token in (
+            "#19524", "ESP32-P4 v3.2", "v6.1.1", "v5.5.x",
+            "CMD25", "ACMD22", "ESP_OK", "CMD12",
+            "32-sector", "last sector",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("preserve the original cmd25 error", text.lower())
+        self.assertIn("no upstream fix", text.lower())
+
+    def test_p4_vbat_backfeed_is_not_hidden_by_disabling_lp_domain(self):
+        text = skill("esp32-deep-sleep-current-audit")
+        for token in (
+            "#19522", "ESP32-P4NRW32X v3.2", "v6.1.1",
+            "CONFIG_ESP_VBAT_INIT_AUTO", "VDD_BAT",
+            "2.4 mA", "0.9-1.0 V",
+            "PMU_LP_SLEEP_VDDBAT_MODE", "0/3", "LP domain",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("not a confirmed universal", text.lower())
+        self.assertIn("two custom boards", text.lower())
+
+    def test_ipv6_route_prefix_matching_checks_partial_octet_bits(self):
+        text = skill("esp32-ipv6-readiness-review")
+        for token in (
+            "#19520", "ESP32-S3", "v6.1.1",
+            "prefix_length >> 3", "/60", "/56",
+            "16 times wider", "partial last byte", "mask",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("not an over-the-air reproduction", text.lower())
+        self.assertIn("not a memory-safety", text.lower())
+
+    def test_http_server_close_validates_session_generation_not_only_lru(self):
+        text = skill("esp32-http-server")
+        for token in (
+            "#19516", "lru_counter == 0", "httpd_sess_trigger_close()",
+            "ESP_OK", "max_open_sockets=1", "lru_purge_enable=false",
+            "httpd_sess_update_lru_counter()", "#19103",
+            "generation", "40 KB",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("do not apply the lru bump blindly", text.lower())
+        self.assertIn("still-live socket", text.lower())
 
 
 if __name__ == "__main__":

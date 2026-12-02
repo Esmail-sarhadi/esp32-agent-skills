@@ -64,3 +64,12 @@ Send a ping on a timer.
 - Never do flash writes inside a handler.
 - If a design needs TLS, use `httpd_ssl_start()` and budget the RAM for it - the
   handshake is the largest single allocation in the system.
+
+
+## A zero-LRU live session may not close — ESP-IDF #19516 (2026-11-28)
+
+Open report scope: ESP32 rev3.1/QEMU, ESP-IDF master and release/v5.5. After the last active socket closes, `hd->lru_counter` can reset to zero; a newly accepted session keeps zero until a complete HTTP request is processed. If an idle TCP/TLS client sends no HTTP bytes, `httpd_sess_trigger_close()` can return `ESP_OK` while `httpd_sess_close()` silently skips the still-live socket. With `max_open_sockets=1` and `lru_purge_enable=false`, a post-TLS-handshake client can hold a slot and about 40 KB of TLS buffers until timeout.
+
+The reporter's workaround calls `httpd_sess_update_lru_counter()` before close, but #19103 describes the converse stale queued-pointer hazard: a delayed close can affect a newly reused session slot. Do not apply the LRU bump blindly. A robust fix needs a socket identity/generation check (or equivalent lifecycle-safe handle) for queued close work, and tests for both zero-LRU live sessions and stale queued closes.
+
+Reference: https://github.com/espressif/esp-idf/issues/19516
