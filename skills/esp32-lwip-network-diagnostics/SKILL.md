@@ -73,3 +73,12 @@ Diagnose link, address configuration, DNS, route, TCP and application protocol a
 - ESP-IDF lwIP: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/lwip.html
 - ESP-IDF Wi-Fi: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/wifi.html
 - lwIP documentation: https://www.nongnu.org/lwip/2_1_x/
+
+
+## DHCP client can remain in CHECKING after an ARP probe error — ESP-IDF #19528 (2026-11-30)
+
+Open report scope: ESP-IDF v6.1.0, Ethernet DHCP client, `CONFIG_LWIP_DHCP_DOES_ARP_CHECK=y`. If `etharp_query()` returns an error during either ACD probe, the reported `send_probe_once()` path returns before incrementing the probe count or scheduling the 500 ms timeout; `DHCP_STATE_CHECKING` can therefore persist without another transition. The reporter traced the source path and saw missing `IP_EVENT_ETH_GOT_IP` in one field application, but device logs do not yet prove that this path caused the field event.
+
+Capture DHCP/ACD state and ARP return codes; fault-inject `etharp_query()` errors and verify a bounded retry/timeout reaches a defined terminal state. Do not disable ARP checking as a blanket workaround because it changes duplicate-address detection.
+
+Reference: https://github.com/espressif/esp-idf/issues/19528

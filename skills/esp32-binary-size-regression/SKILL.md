@@ -104,3 +104,12 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+
+## ESP32-C6 binary grows by 81,296 bytes across an SDK/toolchain migration — ESP-IDF #19539 (2026-12-01)
+
+Open report comparison: ESP32-C6, ESP-IDF v5.5.5 → v6.1.1, Arduino 3.3.12 → 4.0.0, PlatformIO 55.03.312 → 61.04.00 and RISC-V toolchain 14.2 → 15.2. The reporter measured +81,296 bytes of flash code, leaving the image 3,601 bytes over a 1,310,720-byte app partition. The map shows `libtfpsacrypto.a` +133,380 bytes and `libmbedcrypto.a` -91,804 bytes, with other library deltas.
+
+Because framework, SDK, platform and compiler all changed together, this is not yet an isolated ESP-IDF regression or confirmed root cause. Compare identical sdkconfig, optimization, LTO and source; then vary one toolchain/framework layer at a time and inspect map/symbol deltas. Do not enlarge or collapse OTA partitions until both slots, bootloader, data partitions and rollback requirements are revalidated.
+
+Reference: https://github.com/espressif/esp-idf/issues/19539
