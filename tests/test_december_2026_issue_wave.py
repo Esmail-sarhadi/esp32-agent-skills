@@ -13,7 +13,7 @@ def skill(name):
 
 class December2026IssueWaveTests(unittest.TestCase):
     def test_p4_advisory_has_exact_scope_and_fixed_commit_matrix(self):
-        text = skill("esp32-security-advisory-version-triage")
+        text = skill("esp32-psram-cache-access-review")
         for token in (
             "AR2026-009", "2026-11-20", "ESP32-P4",
             "BOOTLOADER_SKIP_VALIDATE_ALWAYS", "64 KB",
