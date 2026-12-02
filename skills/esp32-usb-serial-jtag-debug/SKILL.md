@@ -57,3 +57,23 @@ Return target/version scope, confirmed facts and unknowns, ranked findings, evid
 - ESP-IDF programming guide: https://docs.espressif.com/projects/esp-idf/en/stable/
 - Espressif technical documents: https://www.espressif.com/en/support/documents/technical-documents
 - ESP-IDF component registry: https://components.espressif.com/
+
+## ESP32-S31 USB-Serial-JTAG IN endpoint can remain wedged after EN reset — ESP-IDF #19509 (2026-11-27)
+
+An open report for **ESP32-S31 preview**, **ESP-IDF v6.1**, Linux cdc_acm and the USB-Serial-JTAG console describes normal re-enumeration after EN reset or power-on but zero application output. The application continues running. A host-side USB bus reset does not recover the endpoint; the reporter says a DTR/RTS reset sequence that avoids re-enumeration is not affected.
+
+The reported dead state includes:
+
+- **serial_in_ep_data_free = 0**
+- **in_ep1_st = idle**, write address zero
+- **SERIAL_IN_EMPTY** is not asserted while the host continues sending IN tokens
+- The driver waits for SERIAL_IN_EMPTY, so both the driver and VFS paths can wait indefinitely.
+
+The reporter's diagnostic register write **wr_done = 1** restored data_free and output in 5/5 EN-reset runs. This is an issue-reporter workaround, **not an Espressif-confirmed fix or a production-safe register recipe**. Do not hard-code the raw register address or write sequence into a product without a reviewed target-specific driver fix.
+
+### Validation
+
+Compare cold power-on, EN reset, DTR/RTS reset, host bus reset and ROM download mode. Capture the endpoint state through built-in JTAG before attempting recovery. Verify output after usb_serial_jtag_driver_install() and before/after the first write. Record the exact S31 revision, module, IDF commit, host kernel and USB topology.
+
+Reference: https://github.com/espressif/esp-idf/issues/19509 and https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32s31/api-guides/usb-serial-jtag-console.html
+
