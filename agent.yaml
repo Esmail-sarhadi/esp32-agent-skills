@@ -1,8 +1,8 @@
 spec_version: "0.1.0"
 name: esp32-agent-skills
-version: "1.8.0"
+version: "1.8.1"
 description: >-
-  Agent skills and checkers for ESP32 firmware: 659 skills across pin safety,
+  Agent skills and checkers for ESP32 firmware: 660 skills across pin safety,
   power, partitioning, industrial protocols and field failures, plus 15
   command-line checkers that exit non-zero on a real problem.
 author: Esmail Sarhadi
@@ -385,6 +385,7 @@ skills:
   - esp32-network-chaos-test
   - esp32-network-interface-failover
   - esp32-network-outage-forensics
+  - esp32-nimble-l2cap-coc-ownership
   - esp32-nrf24l01
   - esp32-ntp-time-bootstrap
   - esp32-nvs-and-config
