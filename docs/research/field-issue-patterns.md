@@ -128,3 +128,49 @@ Research date: 2026-11-11. Advisory versions and release availability below were
 - No recent Stack Overflow or Reddit discussion located in this scan independently confirms the exact upstream advisory or issue mechanisms. User discussions are not used as a substitute for Espressif's advisory or issue evidence.
 
 No Google search-volume or popularity ranking is claimed. Affected-version ranges are advisory-specific; do not merge them into one generic "ESP-IDF vulnerable" range.
+
+## Weekly follow-up research: 2026-12-02
+
+### Advisory and release baseline
+
+- **Espressif AR2026-009** is an official Bug Advisory dated 2026-11-20, not a new security-category advisory. It applies to ESP32-P4 only and covers stale L1 cache data during early startup. Fix commits: 10047e3 (master), 1e74088 (release/v6.1, fixed in v6.1.1), ae974f8 (release/v6.0, v6.0.4 pending), f761a64 (release/v5.5, v5.5.7 pending), edaa313 (release/v5.4, v5.4.5) and db32f7d (release/v5.3, v5.3.7 pending). High-risk conditions include skipped bootloader image validation, all L2MEM image segments shorter than 64 KB, and the first Secure Boot public-key digest procedure. Do not conflate this startup issue with runtime CPU/DMA cache coherency in #19496.
+- ESP-IDF **v5.4.5** was published 2026-11-27. Its release notes include the P4 stale-L1-cache fix, a Classic Bluetooth ACL-throughput fix after role switch, protected broadcast management-frame replay-counter handling, and security fixes in HTTP server, HTTPS OTA, Protocomm and Wi-Fi. ESP-IDF v6.1.1 already contains the AR2026-009 fix; v6.0.4, v5.5.7 and v5.3.7 were still listed as pending in the advisory on 2026-12-02.
+- Arduino-ESP32 **4.0.0** was released 2026-11-18 on ESP-IDF v6.1.1. Do not mix v4.0.0 reports with the v3.3.x line.
+- PlatformIO platform-espressif32 **8.0.0** remains the latest release found; its release notes list Arduino 3.3.12 and ESP-IDF 6.1, not Arduino 4.0.0. Pin and inspect the resolved framework package rather than inferring it from the platform tag.
+
+### New or materially updated upstream reports
+
+| Source | Target and version | Symptom / conditions | Evidence and action |
+|---|---|---|---|
+| [AR2026-009](https://documentation.espressif.com/ar2026-009_bug_advisory_concerning_esp32-p4_applications_reading_stale_data_in_l1_cache_at_startup_en.pdf) | ESP32-P4 only; affected IDF commits are listed above | Stale L1 cache may be read during early startup; stalls, wrong PMU parameters, MMU assertions and non-deterministic resets. Risk depends on bootloader validation, image segment sizes and Secure Boot provisioning path. | Official Espressif advisory. Upgrade bootloader or application to the listed fixed commit; application OTA is sufficient when bootloader cannot be changed. |
+| [ESP-IDF #19532](https://github.com/espressif/esp-idf/issues/19532) | ESP32-S2FNR2 rev1.0; IDF release/v6.1 commit 1c8a2feb, Wi-Fi lib d2c5909; espressif/wifi_aware 0.1.0 | NAN availability time bitmaps may be merged across channels, scheduling slots where the peer is off-channel; retries may continue beyond the common resource block. | Detailed reporter monitor-mode and per-slot measurements; local same-channel filter improved one iPhone test, but no upstream fix. Intersect time and channel availability and bound retries to the CRB. |
+| [ESP-IDF #19519](https://github.com/espressif/esp-idf/issues/19519) | ESP32-S3, IDF v6.1.1, NimBLE CoC, encrypted macOS central on PSM 0x0080 | A 47-byte SDU can return BLE_HS_ENOMEM; the reported implementation frees the SDU and returns the same status for zero progress and partial transmission, disconnecting after a positive offset. | In progress upstream. Preserve an application-owned copy; do not blindly retry an ambiguous SDU. Size MSYS pools for maximum SDU and concurrency; reporter measured 354 notifications/300 s after pool sizing. |
+| [ESP-IDF #19514](https://github.com/espressif/esp-idf/issues/19514) | ESP32-D0WDR2-V3 rev3.1 / WROOM-32E-N8; IDF v6.1.0 commit fff9895c82d744c7237be8847347bdd1b07c6643 | With ft_enabled=1 and WPA2-PSK 802.11r, fast reassociation to the same AP can leave DHCP OFFER visible at the radio but not delivered to lwIP; DHCP retries then fall back to AutoIP 169.254.x.x. | Reporter captures support the radio-to-lwIP boundary; GTK reinstall is a hypothesis. ft_enabled=0 is a reporter workaround that sacrifices FT, not a general fix. |
+| [ESP-IDF #19510](https://github.com/espressif/esp-idf/issues/19510) | Ethernet static IPv4; reported on v6.1 after v5.3.1 | With CONFIG_LWIP_DHCP_DOES_ARP_CHECK=y, the initial GARP may be suppressed while static IP setup does not start ACD; first ping can be delayed until periodic GARP. | Source-path analysis is detailed, but packet capture and timing confirmation remain pending. Do not disable DHCP ARP checking as a blanket workaround. |
+| [ESP-IDF #19509](https://github.com/espressif/esp-idf/issues/19509) | ESP32-S31 preview, IDF v6.1, Linux cdc_acm | After EN reset the CDC IN endpoint enumerates but sends no data; reporter reads serial_in_ep_data_free=0 while endpoint is idle. Host bus reset does not recover it. | Reporter says a wr_done=1 register write restored 5/5 EN-reset runs. This is not an upstream fix; do not copy raw register writes into production. |
+| [ESP-IDF #19529](https://github.com/espressif/esp-idf/issues/19529) | ESP32-S31 preview, IDF v6.1/v6.1.1 and release/v6.1 | BR/EDR eSCO setup asserts or fails to complete with HCI audio path/WBS; page/inquiry scan also asserts on the reported controller library revisions. | Single detailed report with 5/10 eSCO assertions on v6.1 and repeated scan failures on v6.1.1; no confirmed fix. Keep S31 preview scope explicit. |
+| [ESP-IDF #19533](https://github.com/espressif/esp-idf/issues/19533) | ESP32-S31 rev0.0, IDF v6.1/v6.1.1, BT library revisions from 2026-11-25/29 | A remote Classic HID device paging the S31 triggers acl lmp unpack failed, err:260, opcode:47; link completes but authentication/L2CAP never starts, then disconnects with reason 0x13. | Detailed HCI comparison against an Android host; the unanswered LMP timing-accuracy request is a hypothesis. No maintainer fix yet. |
+| [ESP-IDF #19535](https://github.com/espressif/esp-idf/issues/19535) | Windows, ESP-IDF v6.1-dev commit 338f3411101 | CONFIG_IDF_INIT_VERSION in sdkconfig.defaults is not imported when generating a new sdkconfig, weakening reproducible configuration workflows. | Build-system report, not a hardware defect; awaiting resolution. |
+| [Arduino #13189](https://github.com/espressif/arduino-esp32/issues/13189) | Adafruit Feather ESP32-C6, Arduino-ESP32 v4.0.0 | RMT write from a FreeRTOS timer callback never returns; ordinary task/setup calls work. | Reporter suspects timer-daemon self-deadlock because the callback blocks waiting for event-group work deferred to the same timer task. Keep callbacks non-blocking and defer RMT work to a worker task. |
+| [Arduino #13190](https://github.com/espressif/arduino-esp32/issues/13190) | Waveshare ESP32-C6 Zero, Arduino-ESP32 v4.0.0 | Zigbee setPowerSource() reports failure in the On/Off Light example. | Open report; call ordering and endpoint registration need maintainer diagnosis. Do not assume all Zigbee power-source attributes are broken. |
+| [Arduino #13186](https://github.com/espressif/arduino-esp32/issues/13186) | ESP32-WROOM-32E / D0WD-Q5 rev3.01; Arduino v3.3.x line and latest master | Reporter says BLE bond CCCD restore and NVS initialization behavior changed. | No reproduction steps supplied; needs triage. Do not infer a confirmed regression from the report alone. |
+
+### Skill and test changes in this update
+
+- Added esp32-nimble-l2cap-coc-ownership for CoC SDU ownership, partial-send ambiguity, MSYS pool sizing and safe retry semantics.
+- Extended esp32-security-advisory-version-triage, esp32-software-timer-load-audit, esp32-wifi-roaming, esp32-ethernet-link-recovery, esp32-usb-serial-jtag-debug and esp32-wifi-coexistence-scheduling.
+- Added semantic tests for the advisory's chip/version matrix, timer-daemon blocking, 802.11r/DHCP diagnosis, static GARP, S31 USB reset behavior, NAN slot scheduling and NimBLE CoC ownership. The harness installer count assertion now derives from the skill tree.
+
+### Domain coverage and evidence limits
+
+- **Wi-Fi:** 802.11r same-AP reassociation/DHCP and Wi-Fi Aware NAN scheduling.
+- **BLE / Classic BT:** NimBLE CoC ownership ambiguity; S31 BR/EDR preview-controller reports; Arduino bond/CCCD report needs reproduction.
+- **FreeRTOS / RMT:** timer-daemon callback can block the completion path.
+- **Ethernet:** initial GARP behavior under DHCP ARP-check Kconfig.
+- **USB:** S31 USB-Serial-JTAG IN endpoint after EN reset.
+- **Memory/cache/security:** official P4 stale-L1-cache bug advisory and its fixed commit matrix.
+- **Modbus/RS485/LoRa, ADC/GPIO, power/Brownout, Flash/NVS/OTA and TLS/MQTT:** no new high-confidence issue from the selected primary sources in this window.
+
+A targeted Reddit/Stack Overflow cross-check did not provide an independent current reproduction of these exact reports. Issue-author source analysis, maintainer confirmation, merged fixes and released fixes remain distinct evidence levels. No search-volume or popularity claims are made. All board-level, RF, cache, DMA and reset behavior still requires the exact target and hardware.
+
+
