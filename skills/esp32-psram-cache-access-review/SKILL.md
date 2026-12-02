@@ -104,3 +104,16 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+## ESP32-P4 startup stale-L1-cache advisory AR2026-009 (2026-11-20)
+
+Scope: **ESP32-P4 only**. This is a boot-time stale-L1 issue, not the same mechanism as runtime CPU/DMA cache ownership in [#19496](https://github.com/espressif/esp-idf/issues/19496).
+
+Fixed commits: master **10047e3**; release/v6.1 **1e74088** (v6.1.1); release/v6.0 **ae974f8** (v6.0.4 pending); release/v5.5 **f761a64** (v5.5.7 pending); release/v5.4 **edaa313** (v5.4.5, published 2026-11-27); release/v5.3 **db32f7d** (v5.3.7 pending as of 2026-12-02). Compare the exact commit, not only the branch label.
+
+High-risk conditions: bootloader image validation skipped by BOOTLOADER_SKIP_VALIDATE_ALWAYS / ON_POWER_ON / IN_DEEP_SLEEP; every L2MEM-loaded application segment including .data and .text shorter than 64 KB; or the first Secure Boot public-key digest procedure after bootloader deobfuscation. Virtual eFuse can repeat the condition after clearing eFuse state.
+
+Symptoms include early startup stalls, wrong PMU parameters, g_mmu_mem_regions assertions and non-deterministic resets. Upgrade the bootloader or application to a fixed commit; the advisory says an application OTA update is sufficient when a deployed bootloader cannot be replaced. Validate cold boot, EN/software reset, segment sizes, image-validation Kconfig and Secure Boot/Flash Encryption provisioning.
+
+Reference: [Espressif AR2026-009 Bug Advisory](https://documentation.espressif.com/ar2026-009_bug_advisory_concerning_esp32-p4_applications_reading_stale_data_in_l1_cache_at_startup_en.pdf).
+
