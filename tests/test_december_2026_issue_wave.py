@@ -191,7 +191,7 @@ class December2026IssueWaveTests(unittest.TestCase):
             "#19503", "ESP32-S3", "v6.1.1",
             "CONFIG_TWAI_ISR_CACHE_SAFE", "CONFIG_TWAI_IO_FUNC_IN_IRAM",
             "xEventGroupClearBits", "twai_frame_queue_push$part$0",
-            "IRAM_ATTR", "5,000 writes",
+            "IRAM_ATTR", "5,000 flash writes",
         ):
             self.assertIn(token.lower(), text.lower())
         self.assertIn("not an upstream merged fix", text.lower())
