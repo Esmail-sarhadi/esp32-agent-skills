@@ -134,7 +134,7 @@ class December2026IssueWaveTests(unittest.TestCase):
         for token in (
             "#19540", "nimble-1.6.0-idf", "nimble-1.10.0-idf",
             "ESP-IDF v6.1", "release/v6.2", "BLE_ADDR_ANY",
-            "BLE_STORE_MAX_BONDS", "rc=28", "identity address",
+            "BLE_STORE_MAX_BONDS", "rc=28", "identity-address",
             "RPA record", "unpair",
         ):
             self.assertIn(token.lower(), text.lower())
@@ -225,7 +225,7 @@ class December2026IssueWaveTests(unittest.TestCase):
         for token in (
             "#19520", "ESP32-S3", "v6.1.1",
             "prefix_length >> 3", "/60", "/56",
-            "16 times wider", "partial last byte", "mask",
+            "16 times wider", "remaining bits in the last byte", "mask",
         ):
             self.assertIn(token.lower(), text.lower())
         self.assertIn("not an over-the-air reproduction", text.lower())
