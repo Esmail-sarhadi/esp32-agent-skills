@@ -24,4 +24,6 @@ inputs, external buses, flash, boot or enclosure temperature.
   where supported; do not rely on task scheduling for protection.
 - State the limits of software-only validation. Electrical safety, EMC, RF
   compliance and thermal margin require appropriate instruments and physical
-  tests.
+  tests. For bench evidence use the HIL workflow
+  (`skills/esp32-hardware-in-the-loop`); a job at `evidence_level: simulated`
+  never counts as a hardware test.

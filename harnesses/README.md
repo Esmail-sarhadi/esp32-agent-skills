@@ -2,7 +2,7 @@
 
 The canonical skill source is `skills/<skill-id>/SKILL.md`. Keep one source of
 truth and install it into each harness's native discovery directory. Do not
-maintain hand-edited copies of all 101 skills in multiple adapter folders.
+maintain hand-edited copies of all 660 skills in multiple adapter folders.
 
 ## Supported paths
 

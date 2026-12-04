@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "id": "boot-banner",
+  "version": "1.0.0",
+  "description": "After a hard reset the firmware prints its boot banner on UART0.",
+  "category": "boot",
+  "requirements": {"capabilities": ["power", "reset", "serial"]},
+  "setup": [
+    {"action": "power.enable", "params": {"max_duration_ms": 30000}}
+  ],
+  "stimulus": [
+    {"action": "reset", "params": {"method": "hard"}}
+  ],
+  "observation": [
+    {"source": "serial", "params": {"contains": "app: ready"}}
+  ],
+  "timeout_ms": 5000,
+  "retries": 1,
+  "safety": {"classification": "low", "requires_approval": false},
+  "evidence_required": ["serial-logs", "final-state"],
+  "cleanup": [
+    {"action": "power.disable"}
+  ]
+}

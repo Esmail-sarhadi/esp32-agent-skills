@@ -24,6 +24,21 @@ when the request matches; do not paste the entire corpus into every prompt.
 4. Never claim a board was tested unless the exact board and test evidence are
    recorded.
 
+## Proving behavior on a bench
+
+Use the hardware-in-the-loop workflow (`skills/esp32-hardware-in-the-loop`)
+when firmware behavior must be demonstrated rather than argued:
+
+- Validate the bench tree first: `python -m hil.boards boards` and
+  `python -m hil.engine`.
+- Run a HIL job (mock or bench) and cite the job id plus its
+  `evidence/` directory; keep the raw serial tail and per-test records.
+- Quote the evidence level honestly — `static`, `host`, `firmware build`,
+  or `hardware test` with `performed` / `not_performed` / `inconclusive`.
+  A simulated job proves the workflow, never the board.
+- Report regressions only through `hil.evidence.compare_records`, naming
+  both job ids.
+
 ## Engineering safety
 
 - Never recommend disabling brownout detection as a substitute for fixing the

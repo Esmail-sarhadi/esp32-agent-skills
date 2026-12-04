@@ -1,5 +1,9 @@
 name: release
 
+# NOTE (TD-12): publishing stays a deliberate, maintainer-pushed tag.
+# The HIL program did not change release behavior; see
+# docs/implementation/validation-report.md (Phase 8) for the decision.
+
 # PyInstaller cannot cross-compile: a Windows .exe has to be built on Windows and
 # a Linux binary on Linux. This workflow runs build.py on both and attaches the
 # results to the release, so a tag produces two artifacts that actually run.
@@ -9,10 +13,15 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: build on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:

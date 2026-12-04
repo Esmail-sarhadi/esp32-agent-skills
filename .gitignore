@@ -9,6 +9,9 @@ build/
 *.spec
 .pytest_cache/
 
+# HIL runtime evidence (per-job records, logs, reports)
+evidence/
+
 # editor and OS noise
 .vscode/
 .idea/

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "id": "reference-esp32p4",
+  "version": "1.0.0",
+  "manufacturer": "UNKNOWN",
+  "board_name": "Reference ESP32-P4 target (no board recorded)",
+  "board_revision": "UNKNOWN",
+  "soc": "esp32p4",
+  "reserved_pins": [
+    37,
+    38
+  ],
+  "strapping_pins": [
+    {
+      "pin": 34,
+      "note": "selects the JTAG signal source; floating by default"
+    },
+    {
+      "pin": 35,
+      "note": "has a weak pull-up and must stay HIGH at boot for SPI boot; pulling it LOW with GPIO36 HIGH enters the joint download boot mode"
+    },
+    {
+      "pin": 36,
+      "note": "floating by default; GPIO36=1 with GPIO35 LOW selects the joint download boot mode, and it also gates ROM message printing"
+    },
+    {
+      "pin": 37,
+      "note": "floating by default; its boot function is defined in the TRM chapter Chip Boot Control, and it is UART0 TXD after reset"
+    },
+    {
+      "pin": 38,
+      "note": "floating by default; its boot function is defined in the TRM chapter Chip Boot Control, and it is UART0 RXD after reset"
+    }
+  ],
+  "adc": {
+    "notes": "ADC pin set is not recorded for this reference target; ADC2 caveats live in data/esp32-pins.json (adc2_blocked_by_wifi)."
+  },
+  "known_limitations": [
+    "Board-specific pinout is not recorded. Fill gpio_mapping from the vendor schematic before driving any pin.",
+    "reserved_pins lists the SoC-reserved flash, UART0 console and native-USB pins transcribed from data/esp32-pins.json; verify against the module datasheet.",
+    "No sensors, power or flash facts are claimed; unknown values stay UNKNOWN instead of being guessed."
+  ],
+  "sources": [
+    {
+      "title": "data/esp32-pins.json (SoC pin constraints shipped with esp32-agent-skills)",
+      "kind": "other"
+    },
+    {
+      "title": "ESP32-P4 Series Datasheet Pre-release v0.7",
+      "kind": "datasheet",
+      "url": "https://documentation.espressif.com/esp32-p4_datasheet_en.pdf"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "notes": "Reference skeleton generated from SoC-level constraints; not a physical board."
+  }
+}

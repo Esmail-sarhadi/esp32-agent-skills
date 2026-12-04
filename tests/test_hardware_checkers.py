@@ -276,10 +276,13 @@ class NewToolsAreWiredIntoTheCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
 
     def test_build_manifest_carries_the_new_modules(self):
-        with open(os.path.join(ROOT, "build.py"), encoding="utf-8") as handle:
-            text = handle.read()
-        for module in ("i2c_pullup", "rs485_bias", "wdt_budget", "rtc_slow_clock", "antenna_keepout"):
-            self.assertIn('"%s",' % module, text)
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "build_under_test", os.path.join(ROOT, "build.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for name in ("i2c_pullup", "rs485_bias", "wdt_budget", "rtc_slow_clock", "antenna_keepout"):
+            self.assertIn(name, module.MODULES)
 
 
 if __name__ == "__main__":

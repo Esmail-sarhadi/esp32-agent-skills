@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "id": "reference-esp32",
+  "version": "1.0.0",
+  "manufacturer": "UNKNOWN",
+  "board_name": "Reference ESP32 (classic, WROOM-32 / WROVER) target (no board recorded)",
+  "board_revision": "UNKNOWN",
+  "soc": "esp32",
+  "reserved_pins": [
+    1,
+    3,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "strapping_pins": [
+    {
+      "pin": 0,
+      "note": "must be HIGH at boot, pulled LOW selects the serial bootloader"
+    },
+    {
+      "pin": 2,
+      "note": "must be LOW or floating at boot, also drives the on-board LED on many boards"
+    },
+    {
+      "pin": 5,
+      "note": "must be HIGH at boot, it latches the SDIO timing"
+    },
+    {
+      "pin": 12,
+      "note": "must be LOW at boot on 3.3 V flash modules, HIGH selects 1.8 V and the board will not boot"
+    },
+    {
+      "pin": 15,
+      "note": "must be HIGH at boot, pulling it LOW silences the boot log"
+    }
+  ],
+  "adc": {
+    "notes": "ADC pin set is not recorded for this reference target; ADC2 caveats live in data/esp32-pins.json (adc2_blocked_by_wifi)."
+  },
+  "known_limitations": [
+    "Board-specific pinout is not recorded. Fill gpio_mapping from the vendor schematic before driving any pin.",
+    "reserved_pins lists the SoC-reserved flash, UART0 console and native-USB pins transcribed from data/esp32-pins.json; verify against the module datasheet.",
+    "No sensors, power or flash facts are claimed; unknown values stay UNKNOWN instead of being guessed."
+  ],
+  "sources": [
+    {
+      "title": "data/esp32-pins.json (SoC pin constraints shipped with esp32-agent-skills)",
+      "kind": "other"
+    },
+    {
+      "title": "ESP32 Series Datasheet Version 5.3",
+      "kind": "datasheet",
+      "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "notes": "Reference skeleton generated from SoC-level constraints; not a physical board."
+  }
+}

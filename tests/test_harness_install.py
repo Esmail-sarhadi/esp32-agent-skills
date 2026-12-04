@@ -9,15 +9,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = ROOT / "install.sh"
+BASH = shutil.which("bash")
 
 
-@unittest.skipUnless(shutil.which("bash"), "bash is required for install.sh tests")
+@unittest.skipUnless(BASH, "bash is required for install.sh tests")
 class HarnessInstallerTests(unittest.TestCase):
     def run_installer(self, *args, home):
         env = os.environ.copy()
         env["HOME"] = str(home)
+        # Two Windows pitfalls set the shape of this call (TD-06):
+        # - an absolute Windows script path (C:\...) loses its backslashes
+        #   inside bash and exits 127, so the script is passed relative to
+        #   cwd=ROOT instead;
+        # - a bare "bash" is looked up by CreateProcess in System32 before
+        #   PATH, where the WSL stub can shadow Git Bash and ignore the HOME
+        #   override, so the absolute path found by shutil.which() is used.
         return subprocess.run(
-            ["bash", str(INSTALLER), *args],
+            [BASH, INSTALLER.name, *args],
             cwd=str(ROOT),
             env=env,
             text=True,
@@ -32,7 +40,7 @@ class HarnessInstallerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             target = home / ".agents" / "skills"
             installed = list(target.glob("*/SKILL.md"))
-            self.assertEqual(len(installed), 659)
+            self.assertEqual(len(installed), 660)
             self.assertTrue((target / "esp32-pin-safety" / "SKILL.md").is_file())
 
     def test_second_install_is_idempotent_and_preserves_existing_file(self):
@@ -44,7 +52,7 @@ class HarnessInstallerTests(unittest.TestCase):
             skill.write_text("user-edited\n", encoding="utf-8")
             second = self.run_installer("--harness", "codex", home=home)
             self.assertEqual(second.returncode, 0, second.stderr)
-            self.assertIn("659 already present, left alone", second.stdout)
+            self.assertIn("660 already present, left alone", second.stdout)
             self.assertEqual(skill.read_text(encoding="utf-8"), "user-edited\n")
 
     def test_force_replaces_existing_skill(self):
@@ -62,7 +70,7 @@ class HarnessInstallerTests(unittest.TestCase):
             home = Path(temp)
             result = self.run_installer("--harness", "opencode", "--dry-run", home=home)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("659 skill(s) would be installed", result.stdout)
+            self.assertIn("660 skill(s) would be installed", result.stdout)
             self.assertFalse((home / ".config" / "opencode" / "skills").exists())
 
     def test_unknown_harness_fails_clearly(self):
@@ -70,6 +78,16 @@ class HarnessInstallerTests(unittest.TestCase):
             result = self.run_installer("--harness", "unknown", home=Path(temp))
             self.assertEqual(result.returncode, 2)
             self.assertIn("unsupported harness", result.stderr)
+
+    def test_list_mode_lists_every_skill(self):
+        # Exercises the harness invocation itself (TD-06): the script must
+        # reach bash intact on Windows as well as on POSIX.
+        with tempfile.TemporaryDirectory() as temp:
+            result = self.run_installer("--list", home=Path(temp))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            names = result.stdout.splitlines()
+            self.assertEqual(len(names), 660)
+            self.assertIn("esp32-hardware-in-the-loop", names)
 
 
 if __name__ == "__main__":

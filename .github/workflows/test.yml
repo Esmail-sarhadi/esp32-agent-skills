@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -28,6 +31,18 @@ jobs:
 
       - name: README skills catalog must match the tree
         run: python tools/gen_readme_catalog.py --check
+
+      - name: Compile every Python module (TD-15)
+        run: python -m compileall -q hil tools tests build.py
+
+      - name: HIL board profiles must validate
+        run: python -m hil.boards boards
+
+      - name: HIL test definitions must validate
+        run: python -m hil.engine
+
+      - name: HIL example must reproduce its evidence
+        run: python examples/esp32s3-sensor-monitoring/run_demo.py
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
@@ -147,3 +162,19 @@ jobs:
 
       - name: Compile every rule in the skills
         run: pio run -d examples/compiled
+
+  windows:
+    # Gating: TD-06 (Windows path handling in test_harness_install) was
+    # fixed and verified green on Windows in the post-audit remediation
+    # (docs/implementation/pre-release-audit.md, section 8).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests (Windows)
+        run: python -m unittest discover -s tests

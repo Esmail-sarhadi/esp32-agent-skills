@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "id": "power-enable-bounded",
+  "version": "1.0.0",
+  "description": "Power can be raised with a duration bound and the board reports on.",
+  "category": "power",
+  "requirements": {"capabilities": ["power"]},
+  "setup": [
+    {"action": "power.enable", "params": {"max_duration_ms": 60000}}
+  ],
+  "observation": [
+    {"source": "controller", "params": {"action": "power.state", "expect": "on"}}
+  ],
+  "timeout_ms": 3000,
+  "retries": 0,
+  "safety": {"classification": "medium", "requires_approval": true},
+  "evidence_required": ["final-state"],
+  "cleanup": [
+    {"action": "power.disable"}
+  ]
+}

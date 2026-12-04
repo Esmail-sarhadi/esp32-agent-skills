@@ -35,24 +35,15 @@ DIST = os.path.join(ROOT, "dist")
 BUILD = os.path.join(ROOT, "build")
 STAGE = os.path.join(BUILD, "stage")
 
+# The checker registry in esp32_skills_cli.py is the single source of truth.
+# A hand-maintained module list here drifted silently once; deriving it means
+# a checker cannot be added to the CLI and forgotten by the build.
+sys.path.insert(0, TOOLS)
+import esp32_skills_cli  # noqa: E402
+
 MODULES = [
-    "pincheck",
-    "partition_check",
-    "power_budget",
-    "panic_decode",
-    "airtime",
-    "modbus_map_check",
-    "modbus_frame",
-    "mqtt_topic_check",
-    "flash_layout",
-    "i2c_address_check",
-    "i2c_pullup",
-    "rs485_bias",
-    "wdt_budget",
-    "rtc_slow_clock",
-    "antenna_keepout",
-    "esp32_skills_cli",
-]
+    module.__name__ for module, _description in esp32_skills_cli.TOOLS.values()
+] + ["esp32_skills_cli"]
 
 MAIN = """import sys
 from esp32_skills_cli import main
