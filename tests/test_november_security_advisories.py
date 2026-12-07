@@ -141,7 +141,7 @@ class NovemberSecurityAdvisoryTests(unittest.TestCase):
         # while the manifest is still required to carry the same number.
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
         self.assertIn('version: "%s"' % version, manifest)
-        self.assertIn("660 skills", manifest)
+        self.assertIn("661 skills", manifest)
 
     def test_research_records_issue_19415_and_current_ecosystem_limits(self):
         text = read(ROOT / "docs" / "research" / "field-issue-patterns.md")

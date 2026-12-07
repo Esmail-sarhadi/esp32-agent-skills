@@ -104,3 +104,15 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+## RMT completion from a FreeRTOS timer callback — Arduino-ESP32 #13189 (2026-11-28)
+
+Open report: Adafruit Feather ESP32-C6, Arduino-ESP32 v4.0.0. RMT write succeeds from setup, loop and a normal task, but never returns from a FreeRTOS software-timer callback; a 100 ms wait also times out.
+
+Reporter hypothesis: the RMT ISR calls `xEventGroupSetBitsFromISR()`, which may defer event-group processing to the timer service task. The callback itself runs in that task and blocks in `xEventGroupWaitBits()`, preventing the deferred work from running. This source-path explanation is not maintainer-confirmed.
+
+**Rule:** a timer callback must not perform a blocking RMT wait or wait for completion that requires the same timer service task. Do not call `rmtWrite(..., RMT_WAIT_FOR_EVER)` there; enqueue a command or notify a worker task and return.
+
+**Validate:** compare the same RMT payload from a normal task and timer callback; capture timer-task state, ISR completion count, event-group state and worker queue depth.
+
+Reference: https://github.com/espressif/arduino-esp32/issues/13189

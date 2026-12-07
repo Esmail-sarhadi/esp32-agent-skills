@@ -12,6 +12,10 @@ INSTALLER = ROOT / "install.sh"
 BASH = shutil.which("bash")
 
 
+def expected_skill_count():
+    return len(list((ROOT / "skills").glob("*/SKILL.md")))
+
+
 @unittest.skipUnless(BASH, "bash is required for install.sh tests")
 class HarnessInstallerTests(unittest.TestCase):
     def run_installer(self, *args, home):
@@ -40,7 +44,7 @@ class HarnessInstallerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             target = home / ".agents" / "skills"
             installed = list(target.glob("*/SKILL.md"))
-            self.assertEqual(len(installed), 660)
+            self.assertEqual(len(installed), expected_skill_count())
             self.assertTrue((target / "esp32-pin-safety" / "SKILL.md").is_file())
 
     def test_second_install_is_idempotent_and_preserves_existing_file(self):
@@ -52,7 +56,7 @@ class HarnessInstallerTests(unittest.TestCase):
             skill.write_text("user-edited\n", encoding="utf-8")
             second = self.run_installer("--harness", "codex", home=home)
             self.assertEqual(second.returncode, 0, second.stderr)
-            self.assertIn("660 already present, left alone", second.stdout)
+            self.assertIn(f"{expected_skill_count()} already present, left alone", second.stdout)
             self.assertEqual(skill.read_text(encoding="utf-8"), "user-edited\n")
 
     def test_force_replaces_existing_skill(self):
@@ -70,7 +74,7 @@ class HarnessInstallerTests(unittest.TestCase):
             home = Path(temp)
             result = self.run_installer("--harness", "opencode", "--dry-run", home=home)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("660 skill(s) would be installed", result.stdout)
+            self.assertIn(f"{expected_skill_count()} skill(s) would be installed", result.stdout)
             self.assertFalse((home / ".config" / "opencode" / "skills").exists())
 
     def test_unknown_harness_fails_clearly(self):
@@ -86,7 +90,7 @@ class HarnessInstallerTests(unittest.TestCase):
             result = self.run_installer("--list", home=Path(temp))
             self.assertEqual(result.returncode, 0, result.stderr)
             names = result.stdout.splitlines()
-            self.assertEqual(len(names), 660)
+            self.assertEqual(len(names), expected_skill_count())
             self.assertIn("esp32-hardware-in-the-loop", names)
 
 

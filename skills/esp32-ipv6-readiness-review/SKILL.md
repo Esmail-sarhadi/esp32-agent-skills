@@ -104,3 +104,12 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+
+## Thread route prefix matching must include partial-byte bits — ESP-IDF #19520 (2026-11-28)
+
+Open static-analysis report: ESP32-S3 Thread Border Router host, ESP-IDF v6.1.1, prebuilt `libopenthread_br.a` from esp-thread-lib release/v6.1 commit `a8fb12a2` and master `f6d4e1e9`. The route hooks compare only `prefix_length >> 3` whole bytes with `memcmp()`; the RIO parser also copies only whole bytes. A /60 route can therefore behave as /56 (16 times wider), selecting the wrong next hop for a destination in a neighboring /60. Prefix lengths divisible by eight are not affected by this specific truncation.
+
+The report is based on Xtensa disassembly, not an over-the-air reproduction; it is a routing-selection defect, not a memory-safety finding. A candidate fix stores `(prefix_length + 7) / 8` bytes and masks the remaining bits in the last byte. Validate /60 and other non-octet prefixes with packet captures, plus /48, /56 and /64 controls, before calling the issue reproduced.
+
+Reference: https://github.com/espressif/esp-idf/issues/19520

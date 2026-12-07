@@ -57,3 +57,25 @@ Return target/version scope, confirmed facts and unknowns, ranked findings, evid
 - ESP-IDF programming guide: https://docs.espressif.com/projects/esp-idf/en/stable/
 - Espressif technical documents: https://www.espressif.com/en/support/documents/technical-documents
 - ESP-IDF component registry: https://components.espressif.com/
+
+## Static IPv4 can miss the initial gratuitous ARP — ESP-IDF #19510 (2026-11-27)
+
+An open report describes an Ethernet static-address startup path observed when moving from **ESP-IDF v5.3.1 to v6.1**. With the DHCP ARP-check option enabled, a static IPv4 interface may not emit the initial gratuitous ARP after link-up. The reporter observed the first successful ping move from seconds to around the 60-second periodic GARP interval; packet capture of the exact timing is still pending.
+
+The reported configuration is:
+
+- **CONFIG_LWIP_DHCP_DOES_ARP_CHECK=y**
+- **CONFIG_LWIP_ESP_GRATUITOUS_ARP=y**
+- **CONFIG_LWIP_GARP_TMR_INTERVAL=60**
+- DHCP client stopped and a static address installed with **esp_netif_set_ip_info()**.
+
+The issue author's source analysis traces the interaction: simple DHCP ARP checking sets **LWIP_DHCP_DOES_ACD_CHECK**, which enables **LWIP_ACD**; **netif_issue_reports()** then compiles out the initial GARP, while the static-IP path does not start ACD. The author also notes that related code exists in v5.4, so the reported v5.3.1-to-v6.1 timing change should not be generalized without a controlled comparison.
+
+### Diagnostic and safety boundary
+
+Capture from Ethernet link-up through the first periodic GARP. Compare v5.3.1 and v6.1 with the same PHY, static address and Kconfig. Record whether the ARP is absent at the MAC, driver or lwIP netif layer.
+
+Do not disable DHCP ARP checking as a blanket workaround: it changes duplicate-address detection for DHCP clients and is not shown to fix the static-IP path. No upstream fix or packet-capture confirmation was available at this scan.
+
+Reference: https://github.com/espressif/esp-idf/issues/19510
+

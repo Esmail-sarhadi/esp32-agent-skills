@@ -75,3 +75,12 @@ Primary report: https://github.com/espressif/esp-idf/issues/19370
 - Never commit a signing key, a `.pem`, or a generated `nvs_keys` partition.
 - If a build fails after enabling either feature, suspect the signing step before
   the application code: a bad signature looks exactly like a bootloop.
+
+
+## Security 2 nonce alignment — ESP-IDF #19543 (2026-12-02)
+
+An open source-review report on master commit `c5e7775` says `session_t` stores the AES-GCM nonce in a `uint8_t` array, then accesses its 32-bit counter through an `aes_gcm_iv_t *`. The byte array does not guarantee the alignment required by that type; a 12-byte size assertion does not prove alignment. The issue gives no SoC, board, release-branch scope or hardware reproduction, so treat this as a potential alignment/undefined-behavior defect, not a confirmed crash on every ESP32.
+
+Use aligned typed storage or copy through an aligned local object; preserve the exact 12-byte wire representation and counter byte order. Add compile-time size/alignment assertions and test both Xtensa and RISC-V builds where applicable. No maintainer response or fix was present at this scan.
+
+Reference: https://github.com/espressif/esp-idf/issues/19543

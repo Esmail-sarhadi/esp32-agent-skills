@@ -57,3 +57,12 @@ Return target/version scope, confirmed facts and unknowns, ranked findings, evid
 - ESP-IDF programming guide: https://docs.espressif.com/projects/esp-idf/en/stable/
 - Espressif technical documents: https://www.espressif.com/en/support/documents/technical-documents
 - ESP-IDF component registry: https://components.espressif.com/
+
+
+## Deep-sleep fast boot conflicts with anti-rollback — ESP-IDF #19542 (2026-12-02)
+
+Scope: ESP32 ECO3 rev3.1; reporter used ESP-IDF v5.5.5 and says the same source path exists in release/v5.5, v6.0, v6.1 and master. Reproducer: `CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP=y` with `CONFIG_BOOTLOADER_APP_ANTI_ROLLBACK=y`, eFuse `SECURE_VERSION=1`, app `secure_version=1`. On the no-validate path, DROM `esp_app_desc_t` is skipped, leaving metadata secure_version at zero; the later anti-rollback check rejects the image. Worse, the fast path has already copied app IRAM over bootloader IRAM, so falling back to the normal loader can execute overwritten code and report IllegalInstruction, then RTCWDT reset and loss of retained RTC state.
+
+This is a detailed open reporter analysis, reproduced on one board; the proposed code change is local, not an upstream fix. **Do not ship this Kconfig combination** until an upstream fix is identified and the exact eFuse/deep-sleep matrix passes. Prefer full image validation by leaving the skip option disabled. Never burn eFuses on a production device for reproduction; `CONFIG_SECURE_BOOT_INSECURE` is not a workaround. Validate cold boot, repeated deep-sleep wakes, secure_version 0/1 and accepted/rejected images on a sacrificial board.
+
+Reference: https://github.com/espressif/esp-idf/issues/19542
