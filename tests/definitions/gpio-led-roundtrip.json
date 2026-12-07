@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "id": "gpio-led-roundtrip",
+  "version": "1.0.0",
+  "description": "Driving the LED pin and reading it back returns the driven level.",
+  "category": "gpio",
+  "requirements": {"capabilities": ["power", "gpio"]},
+  "setup": [
+    {"action": "power.enable", "params": {"max_duration_ms": 30000}}
+  ],
+  "stimulus": [
+    {"action": "gpio.write", "params": {"pin": 48, "value": 1}}
+  ],
+  "observation": [
+    {"source": "gpio", "params": {"pin": 48, "measurement": "led-level"}}
+  ],
+  "measurements": [
+    {"id": "led-level", "unit": "level", "expected_min": 1, "expected_max": 1, "source": "mock"}
+  ],
+  "timeout_ms": 3000,
+  "retries": 0,
+  "safety": {"classification": "low", "requires_approval": false},
+  "evidence_required": ["final-state"],
+  "cleanup": [
+    {"action": "power.disable"}
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "id": "reference-esp32h2",
+  "version": "1.0.0",
+  "manufacturer": "UNKNOWN",
+  "board_name": "Reference ESP32-H2 target (no board recorded)",
+  "board_revision": "UNKNOWN",
+  "soc": "esp32h2",
+  "reserved_pins": [
+    23,
+    24,
+    26,
+    27
+  ],
+  "strapping_pins": [
+    {
+      "pin": 8,
+      "note": "must stay HIGH or floating at boot (floating is the default); GPIO8=1 with GPIO9=0 selects the joint download boot mode"
+    },
+    {
+      "pin": 9,
+      "note": "has a weak pull-up and must stay HIGH at boot for SPI boot; pulling it LOW with GPIO8 HIGH enters the joint download boot mode"
+    },
+    {
+      "pin": 25,
+      "note": "selects the JTAG signal source and has no internal pull resistor, so the external circuit must not leave it floating when EFUSE_JTAG_SEL_ENABLE is set"
+    }
+  ],
+  "adc": {
+    "notes": "ADC pin set is not recorded for this reference target; ADC2 caveats live in data/esp32-pins.json (adc2_blocked_by_wifi)."
+  },
+  "known_limitations": [
+    "Board-specific pinout is not recorded. Fill gpio_mapping from the vendor schematic before driving any pin.",
+    "reserved_pins lists the SoC-reserved flash, UART0 console and native-USB pins transcribed from data/esp32-pins.json; verify against the module datasheet.",
+    "No sensors, power or flash facts are claimed; unknown values stay UNKNOWN instead of being guessed."
+  ],
+  "sources": [
+    {
+      "title": "data/esp32-pins.json (SoC pin constraints shipped with esp32-agent-skills)",
+      "kind": "other"
+    },
+    {
+      "title": "ESP32-H2 Series Datasheet Version 1.3",
+      "kind": "datasheet",
+      "url": "https://documentation.espressif.com/esp32-h2_datasheet_en.pdf"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "notes": "Reference skeleton generated from SoC-level constraints; not a physical board."
+  }
+}

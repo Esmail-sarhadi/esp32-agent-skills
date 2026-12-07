@@ -2,7 +2,7 @@ spec_version: "0.1.0"
 name: esp32-agent-skills
 version: "1.8.5"
 description: >-
-  Agent skills and checkers for ESP32 firmware: 660 skills across pin safety,
+  Agent skills and checkers for ESP32 firmware: 661 skills across pin safety,
   power, partitioning, industrial protocols and field failures, plus 15
   command-line checkers that exit non-zero on a real problem.
 author: Esmail Sarhadi
@@ -260,6 +260,7 @@ skills:
   - esp32-hardware-bom-risk-review
   - esp32-hardware-bringup
   - esp32-hardware-in-loop-fixture-contract
+  - esp32-hardware-in-the-loop
   - esp32-hardware-revision-test-matrix
   - esp32-health-monitor-state-machine
   - esp32-heap-capability-allocation

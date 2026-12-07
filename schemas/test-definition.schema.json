@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Esmail-sarhadi/esp32-agent-skills/schemas/test-definition.schema.json",
+  "title": "HIL test definition",
+  "description": "A declarative test case. Independent of any controller implementation and of any board; the engine binds it to a board profile and controller at run time. Simulation accuracy claims are out of scope: the definition states expected ranges, tolerances and what evidence is required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "description",
+    "category",
+    "requirements",
+    "timeout_ms",
+    "retries",
+    "safety",
+    "evidence_required"
+  ],
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action"],
+      "properties": {
+        "action": {"type": "string", "minLength": 1},
+        "params": {"type": "object"},
+        "duration_ms": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "description": {"type": "string", "minLength": 10},
+    "category": {
+      "enum": [
+        "boot",
+        "connectivity",
+        "gpio",
+        "adc",
+        "i2c",
+        "spi",
+        "uart",
+        "sensors",
+        "power",
+        "ota",
+        "protocols",
+        "regression"
+      ]
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilities"],
+      "properties": {
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "boards": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "socs": {
+          "type": "array",
+          "items": {"enum": ["esp32", "esp32s2", "esp32s3", "esp32c3", "esp32c6", "esp32h2", "esp32p4"]},
+          "uniqueItems": true
+        }
+      }
+    },
+    "preconditions": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+    "setup": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+    "stimulus": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+    "observation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source"],
+        "properties": {
+          "source": {"enum": ["serial", "gpio", "adc", "sensor", "controller"]},
+          "params": {"type": "object"}
+        }
+      }
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "unit", "expected_min", "expected_max"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "unit": {"type": "string", "minLength": 1},
+          "expected_min": {"type": "number"},
+          "expected_max": {"type": "number"},
+          "tolerance_abs": {"type": "number", "minimum": 0},
+          "tolerance_rel_percent": {"type": "number", "minimum": 0},
+          "source": {"enum": ["dut", "reference", "mock"]}
+        }
+      }
+    },
+    "expected_conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "cleanup": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+    "timeout_ms": {"type": "integer", "minimum": 1},
+    "retries": {"type": "integer", "minimum": 0, "maximum": 5},
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "requires_approval"],
+      "properties": {
+        "classification": {"enum": ["low", "medium", "high"]},
+        "requires_approval": {"type": "boolean"}
+      }
+    },
+    "evidence_required": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  }
+}

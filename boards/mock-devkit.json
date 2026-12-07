@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "id": "mock-devkit",
+  "version": "1.0.0",
+  "manufacturer": "synthetic",
+  "board_name": "Mock DevKit",
+  "board_revision": "UNKNOWN",
+  "soc": "esp32s3",
+  "gpio_mapping": [
+    {"pin": 4, "function": "SDA", "direction": "bidirectional"},
+    {"pin": 5, "function": "SCL", "direction": "output"},
+    {"pin": 8, "function": "BUTTON", "direction": "input"},
+    {"pin": 48, "function": "LED", "direction": "output"}
+  ],
+  "reserved_pins": [0],
+  "adc": {
+    "pins": [1, 2],
+    "notes": "Analog values are simulated by the mock controller; this board does not exist physically."
+  },
+  "sensors": [
+    {"name": "temp", "interface": "i2c"},
+    {"name": "hum", "interface": "i2c"}
+  ],
+  "known_limitations": [
+    "Synthetic fixture board: it exists only inside the mock controller.",
+    "Pins 4/5/8/48 and ADC 1/2 are chosen to exercise the safety policy, not to match any real devkit."
+  ],
+  "sources": [
+    {"title": "esp32-agent-skills HIL fixture - this file is the source", "kind": "other"}
+  ],
+  "verification": {
+    "status": "unverified",
+    "notes": "Synthetic test board; nothing here claims physical hardware."
+  }
+}

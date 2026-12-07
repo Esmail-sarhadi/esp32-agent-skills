@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "id": "sensor-ambient-temperature",
+  "version": "1.0.0",
+  "description": "The ambient temperature fixture reads inside the 20..26 C band.",
+  "category": "sensors",
+  "requirements": {"capabilities": ["power", "measurements"], "socs": ["esp32s3"]},
+  "setup": [
+    {"action": "power.enable", "params": {"max_duration_ms": 30000}}
+  ],
+  "observation": [
+    {"source": "sensor", "params": {"sensor_id": "temp", "measurement": "t"}}
+  ],
+  "measurements": [
+    {"id": "t", "unit": "temperature_c", "expected_min": 20, "expected_max": 26,
+     "tolerance_rel_percent": 0, "source": "mock"}
+  ],
+  "timeout_ms": 3000,
+  "retries": 1,
+  "safety": {"classification": "low", "requires_approval": false},
+  "evidence_required": ["final-state"],
+  "cleanup": [
+    {"action": "power.disable"}
+  ]
+}

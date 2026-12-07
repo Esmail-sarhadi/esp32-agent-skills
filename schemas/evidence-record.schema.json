@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Esmail-sarhadi/esp32-agent-skills/schemas/evidence-record.schema.json",
+  "title": "HIL evidence record",
+  "description": "The machine-readable record of one test execution. Raw evidence (logs, measurements, hashes) is separate from the interpreted evaluation. The levels object keeps build success and hardware success distinct: PASSED never implies hardware was tested, and hardware stays not_performed unless the controller actually observed the DUT.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "test_id",
+    "board_id",
+    "board_profile_version",
+    "test_definition_version",
+    "evidence_level",
+    "firmware",
+    "controller",
+    "levels",
+    "timestamps",
+    "evaluation"
+  ],
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "serial_log": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "size_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sensor_id", "unit", "validity"],
+      "properties": {
+        "sensor_id": {"type": "string", "minLength": 1},
+        "model": {"type": "string"},
+        "unit": {"type": "string", "minLength": 1},
+        "timestamp": {"type": "string", "minLength": 10},
+        "raw_value": {"type": ["number", "string"]},
+        "converted_value": {"type": "number"},
+        "expected_min": {"type": "number"},
+        "expected_max": {"type": "number"},
+        "absolute_error": {"type": "number"},
+        "relative_error_percent": {"type": "number"},
+        "calibration": {"type": "string"},
+        "uncertainty": {"type": "number", "minimum": 0},
+        "reference_instrument": {"type": "string"},
+        "validity": {"enum": ["valid", "invalid", "questionable"]}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "job_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{7,63}$"},
+    "test_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "board_id": {"type": "string", "minLength": 1},
+    "board_profile_version": {"type": "string", "minLength": 1},
+    "test_definition_version": {"type": "string", "minLength": 1},
+    "evidence_level": {"enum": ["simulated", "host", "bench"]},
+    "grade": {"enum": ["A", "B", "C", "D"]},
+    "firmware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_hash"],
+      "properties": {
+        "source_hash": {"$ref": "#/$defs/hash"},
+        "artifact_sha256": {"$ref": "#/$defs/hash"},
+        "toolchain": {"type": "string"}
+      }
+    },
+    "controller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["mock", "raspberry_pi", "esp32"]},
+        "adapter_version": {"type": "string"}
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "levels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["static", "host", "build", "flash", "hardware"],
+      "properties": {
+        "static": {"enum": ["passed", "failed", "not_run"]},
+        "host": {"enum": ["passed", "failed", "not_run"]},
+        "build": {"enum": ["passed", "failed", "not_run"]},
+        "flash": {"enum": ["completed", "failed", "not_run"]},
+        "hardware": {"enum": ["passed", "failed", "inconclusive", "not_performed"]}
+      }
+    },
+    "timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["created"],
+      "properties": {
+        "created": {"type": "string", "minLength": 10},
+        "started": {"type": "string"},
+        "finished": {"type": "string"}
+      }
+    },
+    "conditions": {"type": "object"},
+    "static_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool"],
+        "properties": {
+          "tool": {"type": "string", "minLength": 1},
+          "command": {"type": "string"},
+          "exit_code": {"type": "integer"},
+          "passed": {"type": "boolean"}
+        }
+      }
+    },
+    "serial_logs": {"type": "array", "items": {"$ref": "#/$defs/serial_log"}},
+    "measurements": {"type": "array", "items": {"$ref": "#/$defs/measurement"}},
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result"],
+      "properties": {
+        "result": {"enum": ["PASSED", "FAILED", "INCONCLUSIVE", "BLOCKED", "TIMED_OUT"]},
+        "failure_reason": {"type": "string"},
+        "classification": {"enum": ["none", "firmware", "hardware", "test-setup", "environment", "unknown"]},
+        "notes": {"type": "string"}
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"$ref": "#/$defs/hash"},
+          "kind": {"type": "string"}
+        }
+      }
+    }
+  }
+}

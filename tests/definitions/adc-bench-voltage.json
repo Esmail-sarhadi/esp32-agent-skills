@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "id": "adc-bench-voltage",
+  "version": "1.0.0",
+  "description": "A 1.25 V bench stimulus on ADC pin 1 reads back within 10 mV.",
+  "category": "adc",
+  "requirements": {"capabilities": ["power", "adc", "stimulus"], "boards": ["mock-devkit"]},
+  "setup": [
+    {"action": "power.enable", "params": {"max_duration_ms": 30000}}
+  ],
+  "stimulus": [
+    {"action": "stimulus.adc_voltage", "params": {"pin": 1, "volts": 1.25}}
+  ],
+  "observation": [
+    {"source": "adc", "params": {"pin": 1, "measurement": "v"}}
+  ],
+  "measurements": [
+    {"id": "v", "unit": "V", "expected_min": 1.2, "expected_max": 1.3,
+     "tolerance_abs": 0.01, "source": "mock"}
+  ],
+  "timeout_ms": 3000,
+  "retries": 0,
+  "safety": {"classification": "low", "requires_approval": false},
+  "evidence_required": ["final-state"],
+  "cleanup": [
+    {"action": "power.disable"}
+  ]
+}
