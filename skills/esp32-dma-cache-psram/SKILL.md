@@ -39,3 +39,26 @@ Never promise DMA from PSRAM without target/driver documentation. Do not use a p
 ## Version and safety boundary
 
 Check the selected target's datasheet, errata and framework release notes before choosing APIs or pin capabilities. Electrical protection, isolation, overcurrent limits and safe outputs must be designed independently of firmware. A passing host test is not evidence of electrical compliance or field reliability.
+
+
+## December 2026: descriptor-ring ownership and shared-cache synchronization
+
+### ESP32-S3 i80 GDMA descriptor-ring wrap — ESP-IDF #19573 (2026-12-06)
+
+An open report on ESP32-S3 rev v0.1 with ESP-IDF v6.1 and an 8-bit i80 ILI9488 panel describes a repeatable failure after a circular GDMA link list wraps. With `max_transfer_bytes=307200`, approximately 76 LLI nodes, 20 MHz pixel clock and queue depth 4, interleaving `esp_lcd_panel_io_tx_param()` window commands with 4096-byte `tx_color()` chunks eventually produces `lli full start=0 need=2 avail=0`. Descriptor 0 remains DMA-owned, and later color submissions fail. The reporter states that the same failure occurs with internal SRAM and PSRAM buffers and with more than 27 KB free internal DMA SRAM; therefore this report does not establish a PSRAM-capability or heap-exhaustion cause.
+
+**Diagnostic procedure:** count descriptor allocation, completion and reclaim events; log ring head/tail and owner bits; reproduce past the wrap boundary; compare color-only transfers with interleaved command/color traffic. Do not reuse a descriptor or buffer merely because a callback fired unless the driver contract confirms ownership returned.
+
+**Evidence limit:** this is one reporter's S3/v6.1 reproduction; no maintainer-confirmed root cause or released fix is recorded here. Do not generalize to SPI, RGB or DSI drivers.
+
+Reference: https://github.com/espressif/esp-idf/issues/19573
+
+### ESP32-P4 shared L1 DCache writeback concurrency — ESP-IDF #19580 (2026-12-07)
+
+An open source-path report targets dual-core ESP32-P4 revision v3.2 at 400 MHz on ESP-IDF v5.5.5 and current master. The report focuses on concurrent peer-core stores to cached internal SRAM while `esp_cache_msync(..., ESP_CACHE_MSYNC_FLAG_DIR_C2M)` or cache suspension performs writeback. It identifies that a local spinlock/interrupt mask does not itself stop the peer core, and describes multi-hour stress involving SDMMC, TinyUSB, hardware AES/SHA GDMA and flash/NVS activity.
+
+**Required invariants:** define which core can write each shared region during cache maintenance; prevent peer-core writes for the full documented maintenance interval using a supported synchronization mechanism; do not assume a local critical section serializes another CPU. Audit every cache-suspend/writeback path separately, including configurations with and without PSRAM.
+
+**Do not copy an unreviewed patch or add ad-hoc CPU-stall code to production.** First reduce to a two-core shared-memory reproducer, preserve both cores' traces, and compare the exact silicon revision and IDF commit. The report is detailed but remains an open issue; its proposed root cause and stress setup are not a maintainer-confirmed silicon-wide defect.
+
+Reference: https://github.com/espressif/esp-idf/issues/19580

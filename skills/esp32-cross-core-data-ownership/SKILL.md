@@ -104,3 +104,12 @@ For external components and protocols, prefer the manufacturer's datasheet and a
 ## Repository integration
 
 Use existing repository checkers only when they directly model the concern. Do not claim a checker validates a condition it does not encode. Add a checker only when its inputs, rules, units, failure codes and test vectors can be maintained independently of this prose.
+
+
+## NimBLE BTDM event-queue SMP race — ESP-IDF #19569 (2026-12-06)
+
+Open report: ESP32-S31 rev v0.0 (also stated to affect ESP32-H4 using `porting_btdm`), release/v6.2 commit `528030656a8` and master `c5e77756710`. With NimBLE host pinned to Core 0 and application NimBLE/NPL event-queue calls from Core 1, concurrent queue drain/remove can assert in `wr_btdm_osal_eventq_remove()` within 100 ms. The reporter supplies a minimal reproducer and reports 60,052 ms / 2,835,288 remove calls without panic after porting synchronization patterns from the existing NPL FreeRTOS port. This is strong reporter hardware evidence, not an upstream merged fix.
+
+**Temporary containment:** pin all tasks that call NimBLE APIs to the configured NimBLE host core (Core 0 in the reported setup). Do not assume a generic FreeRTOS queue is safe when multiple BTDM wrapper functions manipulate event metadata and queue contents without one shared lock. Audit task and ISR paths separately; preserve event ownership and avoid changing controller affinity blindly.
+
+Reference: https://github.com/espressif/esp-idf/issues/19569

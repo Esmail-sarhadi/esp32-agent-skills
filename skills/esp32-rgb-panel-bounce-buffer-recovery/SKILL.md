@@ -4,13 +4,9 @@ description: Use when investigating display scan-out desynchronization, bounce-b
 license: MIT
 version: "1.0.0"
 ---
-
 # RGB PANEL BOUNCE BUFFER UNDERRUN AND RECOVERY
-
 ## Purpose and decision boundary
-
 This skill defines a focused engineering review for rgb panel bounce buffer underrun and recovery in ESP32 firmware. It supports architecture, implementation review, incident response and release qualification. It does not replace the exact SoC datasheet, board schematic, ESP-IDF release notes or measured evidence. Treat unsupported assumptions as unknown.
-
 Freeze the hardware/software tuple before diagnosis: SoC and silicon revision, module and board revision, ESP-IDF release or commit, compiler, sdkconfig, component lockfile and build flags. Preserve raw logs and reproduce the symptom before changing the system.
 
 ## Required inputs
@@ -113,3 +109,11 @@ When sources disagree, prefer the exact target datasheet and official release-sp
 ## Repository integration
 
 Use existing checkers only when their encoded rules directly cover the condition. Add a checker only when inputs, units, assumptions, failure codes and regression vectors can be maintained independently. Keep this skill focused and link adjacent skills rather than duplicating their procedures.
+
+
+
+## P4 DSI underrun — ESP-IDF #19597 (2026-12-08)
+Open report: GUITION JC1060P470C_I_W_Y, ESP32-P4 rev v3.2, Arduino-ESP32 4.0.0 / IDF v6.1.1. With encryption enabled, repeated `lcd.dsi: can't fetch data from external memory fast enough, underrun happens` messages and blue/flickering output were reported. Comparison videos/config are attached, but encryption is not isolated as the cause.
+Freeze panel timing, pixel clock, resolution, framebuffer location, PSRAM/flash configuration, encryption mode and workload. Measure DSI underruns and memory bandwidth; compare encrypted/unencrypted builds with other settings identical, changing one factor at a time. Check framebuffer DMA capability/alignment against the P4 driver contract.
+Do not disable flash encryption as a product workaround; use it only as a controlled diagnostic on non-production hardware. New open report, no maintainer-confirmed cause or validated fix.
+Reference: https://github.com/espressif/esp-idf/issues/19597

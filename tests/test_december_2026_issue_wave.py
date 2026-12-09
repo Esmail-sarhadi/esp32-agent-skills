@@ -244,5 +244,83 @@ class December2026IssueWaveTests(unittest.TestCase):
         self.assertIn("still-live socket", text.lower())
 
 
+    def test_s31_nimble_btdm_event_queue_race_keeps_core_affinity_workaround_scoped(self):
+        text = skill("esp32-cross-core-data-ownership")
+        for token in (
+            "#19569", "ESP32-S31", "v0.0", "528030656a8",
+            "c5e77756710", "wr_btdm_osal_eventq_remove",
+            "Core 0", "Core 1", "2,835,288",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("not an upstream merged fix", text.lower())
+        self.assertIn("pin all tasks", text.lower())
+
+    def test_p4_cache_writeback_requires_peer_core_quiescence_and_is_unconfirmed(self):
+        text = skill("esp32-dma-cache-psram")
+        for token in (
+            "#19580", "ESP32-P4", "v3.2", "v5.5.5",
+            "ESP_CACHE_MSYNC_FLAG_DIR_C2M", "peer core",
+            "SDMMC", "TinyUSB", "AES/SHA GDMA",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("not a maintainer-confirmed", text.lower())
+        self.assertIn("do not assume a local critical section", text.lower())
+
+    def test_i80_gdma_ring_wrap_checks_descriptor_reclaim_not_heap_only(self):
+        text = skill("esp32-dma-cache-psram")
+        for token in (
+            "#19573", "ESP32-S3", "v0.1", "v6.1",
+            "max_transfer_bytes=307200", "lli full start=0 need=2 avail=0",
+            "DMA-owned", "PSRAM", "internal SRAM",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("descriptor", text.lower())
+        self.assertIn("heap-exhaustion cause", text.lower())
+
+    def test_p4_gptimer_race_preserves_clock_domain_and_version_scope(self):
+        text = skill("esp32-software-timer-load-audit")
+        for token in (
+            "#19579", "ESP32-P4", "v3.2", "v5.5.5",
+            "GPTimer", "reload_count=0", "40 MHz",
+            "APB", "XTAL",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("open clock-domain hypothesis", text.lower())
+        self.assertIn("do not insert arbitrary fixed delays", text.lower())
+
+    def test_p4_dsi_underrun_does_not_assume_encryption_is_root_cause(self):
+        text = skill("esp32-rgb-panel-bounce-buffer-recovery")
+        for token in (
+            "#19597", "ESP32-P4", "v3.2", "Arduino-ESP32 4.0.0",
+            "v6.1.1", "JC1060P470C_I_W_Y",
+            "can't fetch data from external memory fast enough",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("encryption is not isolated", text.lower())
+        self.assertIn("do not disable flash encryption", text.lower())
+
+    def test_dhcp_option_26_only_applies_from_accepted_ack(self):
+        text = skill("esp32-lwip-network-diagnostics")
+        for token in (
+            "#19595", "v6.1.1", "051e4c4eb20",
+            "DHCPOFFER", "ACK", "option 26", "MTU",
+            "576", "two DHCP servers", "Linux target",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("do not hardcode mtu 1500", text.lower())
+        self.assertIn("no merged fix", text.lower())
+
+    def test_december_nvs_and_i2c_reports_remain_watchlist_not_confirmed_fixes(self):
+        text = (ROOT / "docs" / "research" / "field-issue-patterns.md").read_text(
+            encoding="utf-8"
+        )
+        for token in (
+            "#19565", "needs investigation", "#19568", "#19569",
+            "sparse report", "#13220", "#13226",
+            "#13215", "#13229", "v6.2-beta1", "v9.0.0", "AR2026-009",
+        ):
+            self.assertIn(token.lower(), text.lower())
+
+
 if __name__ == "__main__":
     unittest.main()

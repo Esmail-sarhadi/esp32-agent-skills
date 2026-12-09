@@ -82,3 +82,16 @@ Open report scope: ESP-IDF v6.1.0, Ethernet DHCP client, `CONFIG_LWIP_DHCP_DOES_
 Capture DHCP/ACD state and ARP return codes; fault-inject `etharp_query()` errors and verify a bounded retry/timeout reaches a defined terminal state. Do not disable ARP checking as a blanket workaround because it changes duplicate-address detection.
 
 Reference: https://github.com/espressif/esp-idf/issues/19528
+
+
+## DHCP option 26 can mutate MTU from an unaccepted offer — ESP-IDF #19595 (2026-12-07)
+
+An open report against ESP-IDF v6.1.1 (commit `051e4c4eb20`), release/v6.1 and a code inspection of master describes target-independent lwIP behavior on the Linux TAP host target. Extra DHCP options are reportedly applied from an unselected DHCPOFFER or a DHCP reply that lwIP later rejects. In the two-server reproducer, server B's unaccepted offer lowers MTU to 576 even though the client accepts server A's lease. A malformed ACK can also alter MTU before being dropped. The report notes that the current path only lowers MTU, so a later lease without option 26 may not restore it.
+
+**Symptoms:** unexpected IPv4 fragmentation, reduced TCP MSS, and possible datagram loss when fragmentation is disabled. The reporter provides a two-server test and a malformed-ACK test; the issue is not evidence that every ESP32 board or DHCP server is affected.
+
+**Diagnosis:** capture DHCP DISCOVER/OFFER/REQUEST/ACK with server identifiers and option 26; log interface MTU before/after each state transition; reproduce with two DHCP servers and with a malformed ACK on the Linux target before testing the embedded target. Keep the DHCP state and accepted server identity in the trace.
+
+Do not hardcode MTU 1500 or disable DHCP parsing as a blanket workaround. Verify driver MTU, peer network and fragmentation requirements. The proposed hook changes are under discussion; no merged fix is asserted.
+
+Reference: https://github.com/espressif/esp-idf/issues/19595
