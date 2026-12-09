@@ -285,7 +285,7 @@ class December2026IssueWaveTests(unittest.TestCase):
             "APB", "XTAL",
         ):
             self.assertIn(token.lower(), text.lower())
-        self.assertIn("open issue", text.lower())
+        self.assertIn("open clock-domain hypothesis", text.lower())
         self.assertIn("do not insert arbitrary fixed delays", text.lower())
 
     def test_p4_dsi_underrun_does_not_assume_encryption_is_root_cause(self):
@@ -297,7 +297,7 @@ class December2026IssueWaveTests(unittest.TestCase):
         ):
             self.assertIn(token.lower(), text.lower())
         self.assertIn("encryption is not isolated", text.lower())
-        self.assertIn("do not recommend disabling flash encryption", text.lower())
+        self.assertIn("do not disable flash encryption", text.lower())
 
     def test_dhcp_option_26_only_applies_from_accepted_ack(self):
         text = skill("esp32-lwip-network-diagnostics")
