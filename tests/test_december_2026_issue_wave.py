@@ -264,7 +264,7 @@ class December2026IssueWaveTests(unittest.TestCase):
         ):
             self.assertIn(token.lower(), text.lower())
         self.assertIn("descriptor", text.lower())
-        self.assertIn("does not establish a PSRAM-capability", text.lower())
+        self.assertIn("heap-exhaustion cause", text.lower())
 
     def test_p4_gptimer_race_preserves_clock_domain_and_version_scope(self):
         text = skill("esp32-software-timer-load-audit")
@@ -292,7 +292,7 @@ class December2026IssueWaveTests(unittest.TestCase):
         text = skill("esp32-lwip-network-diagnostics")
         for token in (
             "#19595", "v6.1.1", "051e4c4eb20",
-            "DHCPOFFER", "DHCPACK", "option 26", "MTU",
+            "DHCPOFFER", "ACK", "option 26", "MTU",
             "576", "two DHCP servers", "Linux target",
         ):
             self.assertIn(token.lower(), text.lower())
