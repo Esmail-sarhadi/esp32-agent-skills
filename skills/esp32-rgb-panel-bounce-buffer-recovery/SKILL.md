@@ -113,3 +113,14 @@ When sources disagree, prefer the exact target datasheet and official release-sp
 ## Repository integration
 
 Use existing checkers only when their encoded rules directly cover the condition. Add a checker only when inputs, units, assumptions, failure codes and regression vectors can be maintained independently. Keep this skill focused and link adjacent skills rather than duplicating their procedures.
+
+
+## ESP32-P4 DSI scan-out underrun with encryption — ESP-IDF #19597 (2026-12-08)
+
+An open report on a GUITION JC1060P470C_I_W_Y panel using ESP32-P4 revision v3.2, Arduino-ESP32 4.0.0 and its ESP-IDF v6.1.1 base describes repeated `lcd.dsi: can't fetch data from external memory fast enough, underrun happens` messages and blue/flickering output after encryption is enabled. The report includes separate video/configuration captures with and without encryption, but does not yet isolate the limiting resource or prove encryption is the root cause.
+
+**Investigation:** freeze the exact panel timing, pixel clock, resolution, framebuffer location, PSRAM/flash configuration, encryption mode and firmware build. Measure DSI underrun counters and memory bandwidth under a repeatable frame pattern. Compare encrypted and unencrypted builds with identical optimization, cache, clock and concurrent workload settings; then vary one factor at a time. Check framebuffer DMA capability and alignment against the P4 DSI driver contract.
+
+Do not recommend disabling flash encryption as a product workaround. Treat it only as a controlled diagnostic comparison on non-production test hardware. The issue is new and lacks a maintainer-confirmed cause or validated fix.
+
+Reference: https://github.com/espressif/esp-idf/issues/19597
