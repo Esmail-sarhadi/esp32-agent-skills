@@ -116,3 +116,14 @@ Reporter hypothesis: the RMT ISR calls `xEventGroupSetBitsFromISR()`, which may 
 **Validate:** compare the same RMT payload from a normal task and timer callback; capture timer-task state, ISR completion count, event-group state and worker queue depth.
 
 Reference: https://github.com/espressif/arduino-esp32/issues/13189
+
+
+## GPTimer APB-to-XTAL reload race on 400 MHz ESP32-P4 — ESP-IDF #19579 (2026-12-07)
+
+An open report targets ESP32-P4 revision v3.2 at 360–400 MHz with ESP-IDF v5.5.5; the reporter also identifies the code path on current master. For an XTAL-clocked GPTimer configured with `reload_count=0`, calling `gptimer_set_raw_count(timer, nonzero_value)` may intermittently load zero or a torn value. The reported sequence writes the requested value to the APB-domain reload registers, triggers soft reload, then immediately restores the old reload value before the slower 40 MHz XTAL timer domain has latched the load strobe.
+
+**Diagnosis:** log requested and observed raw counter values over repeated calls; freeze the clock source, timer resolution, auto-reload setting and CPU frequency; compare XTAL and APB clock sources only where supported. Preserve the exact SoC revision and IDF commit.
+
+**Engineering boundary:** this is a clock-domain synchronization hypothesis from an open issue, not a confirmed universal GPTimer failure. Do not insert arbitrary fixed delays or manipulate timer registers in production without a bounded, documented synchronization contract. Prefer an upstream fix or supported API behavior once confirmed.
+
+Reference: https://github.com/espressif/esp-idf/issues/19579
