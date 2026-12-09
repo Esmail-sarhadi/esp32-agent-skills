@@ -315,7 +315,7 @@ class December2026IssueWaveTests(unittest.TestCase):
             encoding="utf-8"
         )
         for token in (
-            "#19565", "needs investigation", "#19568",
+            "#19565", "needs investigation", "#19568", "#19569",
             "sparse report", "#13220", "#13226",
             "#13215", "#13229", "v6.2-beta1", "v9.0.0", "AR2026-009",
         ):
