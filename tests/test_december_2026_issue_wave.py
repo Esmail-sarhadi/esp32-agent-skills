@@ -260,7 +260,7 @@ class December2026IssueWaveTests(unittest.TestCase):
         for token in (
             "#19573", "ESP32-S3", "v0.1", "v6.1",
             "max_transfer_bytes=307200", "lli full start=0 need=2 avail=0",
-            "owner=1", "PSRAM", "internal SRAM",
+            "DMA-owned", "PSRAM", "internal SRAM",
         ):
             self.assertIn(token.lower(), text.lower())
         self.assertIn("descriptor", text.lower())
