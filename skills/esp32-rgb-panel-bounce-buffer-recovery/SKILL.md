@@ -4,11 +4,8 @@ description: Use when investigating display scan-out desynchronization, bounce-b
 license: MIT
 version: "1.0.0"
 ---
-
 # RGB PANEL BOUNCE BUFFER UNDERRUN AND RECOVERY
-
 ## Purpose and decision boundary
-
 This skill defines a focused engineering review for rgb panel bounce buffer underrun and recovery in ESP32 firmware. It supports architecture, implementation review, incident response and release qualification. It does not replace the exact SoC datasheet, board schematic, ESP-IDF release notes or measured evidence. Treat unsupported assumptions as unknown.
 
 Freeze the hardware/software tuple before diagnosis: SoC and silicon revision, module and board revision, ESP-IDF release or commit, compiler, sdkconfig, component lockfile and build flags. Preserve raw logs and reproduce the symptom before changing the system.
