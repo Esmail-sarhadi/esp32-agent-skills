@@ -224,3 +224,30 @@ No new high-confidence report in this sweep justified a separate skill for ADC/G
 - PlatformIO #1797 remains an open Windows/CPU-specific slow-compile report; it is not an ESP32 firmware runtime issue.
 
 No new high-confidence report in this scan justified a separate skill for ADC/GPIO, Brownout outside the P4 VBAT case, Modbus/RS485 or LoRa. No search-volume or popularity claim is made.
+
+
+## Follow-up research: December 9, 2026 runtime, cache, display and network issues
+
+Research date: 2026-12-09. Delta checked against the prior 2026-12-02 issue wave. New issue reports remain evidence for their exact target/version tuple, not proof of a universal defect.
+
+| Source | Reported target / version | Symptom and reproducibility | Evidence status / action |
+|---|---|---|---|
+| ESP-IDF [#19580](https://github.com/espressif/esp-idf/issues/19580) | ESP32-P4 rev v3.2, dual-core 400 MHz; IDF v5.5.5 and current master code inspection | Concurrent peer-core stores during C2M cache writeback/cache suspension; reporter describes lost dirty stores under multi-hour SDMMC/TinyUSB/AES-SHA GDMA and flash/NVS stress. | Detailed source-path report, open and not maintainer-confirmed. Extend DMA/cache ownership review; require peer-core synchronization across the whole cache-maintenance interval. |
+| ESP-IDF [#19579](https://github.com/espressif/esp-idf/issues/19579) | ESP32-P4 rev v3.2, 360–400 MHz; IDF v5.5.5 and current master code inspection | XTAL GPTimer raw-counter set can race with immediate APB reload-register restore before 40 MHz timer-domain latch. | Open report; proposed synchronization is not an upstream fix. Extend timer audit; test exact clock source, reload mode and silicon. |
+| ESP-IDF [#19573](https://github.com/espressif/esp-idf/issues/19573) | ESP32-S3 rev v0.1, IDF v6.1, 8-bit i80 ILI9488 panel | GDMA LLI ring fails after about 75 nodes with `lli full start=0 need=2 avail=0`; descriptor 0 remains DMA-owned. | Reproducer details are strong, but root cause is reporter inference. Extend DMA descriptor ownership coverage; do not attribute to PSRAM or heap exhaustion. |
+| ESP-IDF [#19597](https://github.com/espressif/esp-idf/issues/19597) | ESP32-P4 rev v3.2, Arduino-ESP32 4.0.0 / IDF v6.1.1, GUITION JC1060P470C_I_W_Y | Repeated DSI external-memory underrun logs and flickering/blue output reported with encryption enabled. | New report with videos/config but no isolated cause. Extend RGB/DSI bandwidth investigation; encryption is a correlation, not yet root cause. |
+| ESP-IDF [#19595](https://github.com/espressif/esp-idf/issues/19595) | IDF v6.1.1 commit 051e4c4eb20, release/v6.1; Linux TAP host target | DHCP option 26 MTU may be applied from an unaccepted offer or a reply later rejected by lwIP; two-server reproducer lowers MTU to 576. | Detailed target-independent lwIP report. Extend DHCP diagnostics; verify packet capture and accepted lease identity. |
+| ESP-IDF [#19568](https://github.com/espressif/esp-idf/issues/19568) | ESP32-S3, IDF v6.1 | Async I2C master transfer reportedly lost when bus idle; issue points to transaction start/binding order in i2c_master.c. | Sparse report with no complete reproducer in the issue body; needs investigation, no skill change. |
+| ESP-IDF [#19565](https://github.com/espressif/esp-idf/issues/19565) | Target/version not sufficiently established in the surfaced report | Failed flash read reportedly mapped to ESP_ERR_NVS_NOT_FOUND and can lead to erasing intact NVS data. | High data-integrity concern but details require direct source/reproducer review. Mark needs investigation; do not change erase/recovery policy from title alone. |
+| Arduino-ESP32 [#13220](https://github.com/espressif/arduino-esp32/issues/13220) | Arduino core 3.3.7 and 4.0.0; third-party BLE libraries | BLE controller memory release depends on including the matching marker header; libraries may compile but fail at runtime after the header rename/removal. | Open, assigned and linked to PR #13226. Update only after checking PR/release outcome; do not assume a core-wide fix. |
+| Arduino-ESP32 [#13215](https://github.com/espressif/arduino-esp32/issues/13215) | ESP32-C6 Zigbee end device; Arduino 4.x reported | System timer reportedly steps backwards and triggers interrupt WDT in systimer_hal_get_counter_value. | Open report blocked upstream by ESP-IDF; exact core/IDF tuple and reproducer need review. |
+| Arduino-ESP32 [#13229](https://github.com/espressif/arduino-esp32/issues/13229) | ESP32-S3, core version needs confirmation | malloc/tlsf_malloc crash reported. | Awaiting triage; insufficient detail for a root-cause claim or skill update. |
+
+### Ecosystem and advisory delta
+
+- ESP-IDF v6.2-beta1 was published 2026-12-08. It is a pre-release minor update based on v6.1 and is described as mostly compatible with v6.1 applications. Do not treat it as a production fix without checking the exact component/chip change and validating on target: https://github.com/espressif/esp-idf/releases/tag/v6.2-beta1
+- Espressif's advisory index lists AR2026-009 (2026-11-20), a P4 stale-L1-cache startup bug advisory, distinct from the runtime concurrent-core cache-writeback report #19580: https://www.espressif.com/en/support/documents/advisories
+- Arduino-ESP32 newest surfaced reports include #13220, #13218 and #13215. The BLE memory-header issue links to PR #13226; Zigbee OTA duplicate block handling is marked blocked upstream. Verify exact release notes before prescribing an update: https://github.com/espressif/arduino-esp32/issues
+- No new PlatformIO release or new security-category advisory dated 2026-12-02 through 2026-12-09 was confirmed in this scan. This is a bounded scan result, not a claim that no changes exist anywhere.
+
+No separate skill was added: the new cache/DMA, GPTimer, DSI and DHCP evidence fits existing skills. The NVS, I2C and timer-backwards reports remain watchlist items pending fuller reproducer and maintainer triage. No search-volume or popularity claim is made.
