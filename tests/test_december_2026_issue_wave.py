@@ -296,7 +296,7 @@ class December2026IssueWaveTests(unittest.TestCase):
             "can't fetch data from external memory fast enough",
         ):
             self.assertIn(token.lower(), text.lower())
-        self.assertIn("does not yet isolate", text.lower())
+        self.assertIn("encryption is not isolated", text.lower())
         self.assertIn("do not recommend disabling flash encryption", text.lower())
 
     def test_dhcp_option_26_only_applies_from_accepted_ack(self):
