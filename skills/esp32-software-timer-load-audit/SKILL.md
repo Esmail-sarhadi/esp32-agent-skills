@@ -4,17 +4,11 @@ description: Use when designing, reviewing, debugging or validating software tim
 license: MIT
 version: "1.0.0"
 ---
-
 # SOFTWARE TIMER LOAD AUDIT
-
 ## Purpose and decision boundary
-
 This skill treats **SOFTWARE TIMER LOAD AUDIT** as a focused engineering activity in an ESP32 product. It supports design review, implementation planning, debugging and release verification. It is not a substitute for the exact target datasheet, board schematic, protocol specification, risk assessment or measured evidence.
-
 Design task, ISR, queue, timer and synchronization behavior for deterministic firmware under load.
-
 Invoke this skill when a change affects software timer load audit, its interfaces, resource budget, failure behavior or production acceptance criteria. Establish that the concern is in scope; do not invoke it merely because a project contains an ESP32.
-
 ## Required inputs
 
 Collect the exact SoC ordering code and silicon revision; module and board revision; schematic; ESP-IDF or Arduino core version; compiler/toolchain version; sdkconfig and build flags; electrical interfaces and voltage domains; connected components; wiring length; protection and grounding assumptions; operating envelope; measurable requirements; fault response; recovery policy; and acceptance evidence.
@@ -118,12 +112,7 @@ Reporter hypothesis: the RMT ISR calls `xEventGroupSetBitsFromISR()`, which may 
 Reference: https://github.com/espressif/arduino-esp32/issues/13189
 
 
-## GPTimer APB-to-XTAL reload race on 400 MHz ESP32-P4 — ESP-IDF #19579 (2026-12-07)
-
-An open report targets ESP32-P4 revision v3.2 at 360–400 MHz with ESP-IDF v5.5.5; the reporter also identifies the code path on current master. For an XTAL-clocked GPTimer configured with `reload_count=0`, calling `gptimer_set_raw_count(timer, nonzero_value)` may intermittently load zero or a torn value. The reported sequence writes the requested value to the APB-domain reload registers, triggers soft reload, then immediately restores the old reload value before the slower 40 MHz XTAL timer domain has latched the load strobe.
-
-**Diagnosis:** log requested and observed raw counter values over repeated calls; freeze the clock source, timer resolution, auto-reload setting and CPU frequency; compare XTAL and APB clock sources only where supported. Preserve the exact SoC revision and IDF commit.
-
-**Engineering boundary:** this is a clock-domain synchronization hypothesis from an open issue, not a confirmed universal GPTimer failure. Do not insert arbitrary fixed delays or manipulate timer registers in production without a bounded, documented synchronization contract. Prefer an upstream fix or supported API behavior once confirmed.
-
+## P4 GPTimer APB-to-XTAL reload race — ESP-IDF #19579 (2026-12-07)
+Open report: ESP32-P4 rev v3.2 at 360–400 MHz, IDF v5.5.5 and current-master code inspection. With XTAL-clocked GPTimer and `reload_count=0`, `gptimer_set_raw_count(nonzero)` may load zero/torn data: the reported HAL restores the old APB reload value before the slower 40 MHz XTAL domain latches the soft-reload strobe.
+Log requested/observed raw count; freeze clock source, resolution, auto-reload and CPU frequency. This remains an open clock-domain hypothesis, not a universal defect. Do not insert arbitrary fixed delays or manipulate registers without a bounded documented synchronization contract.
 Reference: https://github.com/espressif/esp-idf/issues/19579
