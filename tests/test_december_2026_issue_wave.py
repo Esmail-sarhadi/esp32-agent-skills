@@ -264,7 +264,7 @@ class December2026IssueWaveTests(unittest.TestCase):
         ):
             self.assertIn(token.lower(), text.lower())
         self.assertIn("descriptor", text.lower())
-        self.assertIn("not a psram-capability", text.lower())
+        self.assertIn("does not establish a PSRAM-capability", text.lower())
 
     def test_p4_gptimer_race_preserves_clock_domain_and_version_scope(self):
         text = skill("esp32-software-timer-load-audit")
