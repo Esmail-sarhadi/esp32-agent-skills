@@ -244,6 +244,17 @@ class December2026IssueWaveTests(unittest.TestCase):
         self.assertIn("still-live socket", text.lower())
 
 
+    def test_s31_nimble_btdm_event_queue_race_keeps_core_affinity_workaround_scoped(self):
+        text = skill("esp32-cross-core-data-ownership")
+        for token in (
+            "#19569", "ESP32-S31", "v0.0", "528030656a8",
+            "c5e77756710", "wr_btdm_osal_eventq_remove",
+            "Core 0", "Core 1", "2,835,288",
+        ):
+            self.assertIn(token.lower(), text.lower())
+        self.assertIn("not an upstream merged fix", text.lower())
+        self.assertIn("pin all tasks", text.lower())
+
     def test_p4_cache_writeback_requires_peer_core_quiescence_and_is_unconfirmed(self):
         text = skill("esp32-dma-cache-psram")
         for token in (
